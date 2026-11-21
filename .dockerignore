@@ -1,0 +1,11 @@
+**
+!Dockerfile
+!personality_llm/
+!personality_llm/**
+!models/
+!models/styles.joblib
+!models/english_reference/
+!models/english_reference/bigfive.joblib
+**/__pycache__
+**/*.pyc
+**/.env*
