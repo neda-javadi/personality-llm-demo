@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>پرسش‌نامه و نمونهٔ نوشتار فارسی</title>
+  <style>
+    :root { font:16px/1.85 Tahoma,sans-serif; color:#203047; background:#f4f7fb; }
+    * { box-sizing:border-box; }
+    body { margin:0; }
+    main { max-width:850px; margin:35px auto; padding:0 16px 50px; }
+    .card { background:white; border:1px solid #dbe5f0; border-radius:16px; padding:26px; margin:16px 0; }
+    h1 { font-size:1.55rem; margin:0 0 8px; }
+    h2 { font-size:1.15rem; }
+    p { margin:6px 0 15px; }
+    .muted { color:#607086; }
+    .notice { background:#fff3df; color:#714d1c; border-radius:10px; padding:12px; }
+    label { display:block; margin:10px 0; }
+    textarea, input[type=text] { width:100%; padding:12px; border:1px solid #b7c9dc; border-radius:10px; font:inherit; }
+    textarea { min-height:155px; resize:vertical; }
+    fieldset { border:1px solid #d6e1ee; border-radius:12px; margin:16px 0; padding:14px; }
+    legend { font-weight:bold; padding:0 8px; }
+    .choices { display:flex; flex-wrap:wrap; gap:8px; }
+    .choices label { margin:0; padding:7px 10px; border:1px solid #c9d7e6; border-radius:8px; cursor:pointer; }
+    .choices label:has(input:checked) { background:#e5efff; border-color:#2760ae; }
+    button { background:#2857a7; color:white; border:0; border-radius:9px; padding:9px 18px; font:inherit; cursor:pointer; }
+    button:disabled { opacity:.45; cursor:not-allowed; }
+    .actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:18px; }
+    .error { color:#a02525; }
+    .success { background:#eaf8ef; border-radius:10px; padding:14px; }
+    code { direction:ltr; unicode-bidi:embed; font-size:.85rem; overflow-wrap:anywhere; }
+    [hidden] { display:none!important; }
+  </style>
+</head>
+<body>
+<main>
+  <section class="card">
+    <h1>پژوهش نوشتار فارسی و پنج عامل شخصیت</h1>
+    <p class="muted">برای پیوند دادن پاسخ‌های پرسش‌نامه با دو نمونه نوشتار همان فرد. پاسخ‌ها برای آموزش و ارزیابی پژوهشی استفاده می‌شوند؛ نتیجه تشخیص روان‌شناختی فردی نیست.</p>
+    <p id="availability" class="notice">در حال بارگذاری وضعیت فرم...</p>
+    <p class="muted">شرکت اختیاری است. لطفاً نام، ایمیل، شماره تماس، نشانی یا اطلاعات هویتی خود و دیگران را در متن ننویسید. متن و پاسخ‌ها در پروژهٔ پژوهشی نگهداری می‌شوند؛ برای تحلیل پژوهشی، نوشته‌ها ممکن است پس از حذف خودکار ایمیل، لینک و شمارهٔ تماس به یک API مدل زبانی (GapGPT) فرستاده شوند؛ نام و نشانی خودکار حذف نمی‌شود، پس آن‌ها را ننویسید. پس از ثبت، کدی برای درخواست حذف پاسخ دریافت می‌کنید.</p>
+  </section>
+  <form id="survey">
+    <section class="card">
+      <h2>رضایت و نوشته‌ها</h2>
+      <label><input id="adult" type="checkbox"> تأیید می‌کنم ۱۸ سال یا بیشتر دارم.</label>
+      <label><input id="first-participation" type="checkbox"> تأیید می‌کنم پیش‌تر در این پژوهش پاسخ ثبت نکرده‌ام.</label>
+      <label><input id="consent" type="checkbox"> با ثبت و استفادهٔ پژوهشی از پاسخ پرسش‌نامه و نوشته‌هایم موافقم؛ می‌دانم شرکت اختیاری است و با کد دریافت‌شده می‌توانم پاسخ را حذف کنم.</label>
+      <label for="writing1"><strong>۱. دربارهٔ یک چالش واقعی و نحوهٔ برخورد خود با آن بنویسید.</strong></label>
+      <textarea id="writing1" minlength="80" maxlength="2500" required placeholder="۸۰ تا ۲۵۰۰ نویسه؛ دربارهٔ یک تجربهٔ خودتان، بدون نام افراد"></textarea>
+      <label for="writing2"><strong>۲. دربارهٔ چیزی که اخیراً آموخته‌اید و روند یادگیری آن بنویسید.</strong></label>
+      <textarea id="writing2" minlength="80" maxlength="2500" required placeholder="۸۰ تا ۲۵۰۰ نویسه؛ با واژه‌های خودتان، بدون متن تولیدشده با هوش مصنوعی"></textarea>
+    </section>
+    <section class="card">
+      <h2>پرسش‌نامهٔ پنج عامل</h2>
+      <p class="muted">هر عبارت را دربارهٔ خودتان با مقیاس ۱ تا ۵ پاسخ دهید: ۱ کاملاً مخالفم، ۲ مخالفم، ۳ نه موافق نه مخالف، ۴ موافقم، ۵ کاملاً موافقم.</p>
+      <p id="progress"></p>
+      <div id="questions"></div>
+      <div class="actions">
+        <button type="button" id="previous">صفحهٔ قبل</button>
+        <button type="button" id="next">صفحهٔ بعد</button>
+        <button type="submit" id="submit" hidden>ثبت پاسخ‌ها</button>
+      </div>
+      <p id="message" role="status" class="error"></p>
+    </section>
+  </form>
+  <section class="card" id="receipt" hidden></section>
+  <section class="card">
+    <h2>حذف پاسخ ثبت‌شده</h2>
+    <p class="muted">اگر قبلاً پاسخ داده‌اید، کد دریافتی را وارد کنید. حذف پاسخ به حذف آن از دادهٔ آموزش و بازآموزی مدل منجر می‌شود.</p>
+    <form id="withdraw"><input id="withdraw-code" type="text" autocomplete="off" placeholder="کد انصراف" required><button type="submit">درخواست حذف</button></form>
+    <p id="withdraw-message" role="status"></p>
+  </section>
+</main>
+<script>
+  const form = document.getElementById('survey');
+  const questionsNode = document.getElementById('questions');
+  const message = document.getElementById('message');
+  const answers = {};
+  let questions = [], page = 0, isOpen = false, questionnaireId = "";
+  const pageSize = 10;
+  const labels = ['کاملاً مخالفم','مخالفم','نه موافق نه مخالف','موافقم','کاملاً موافقم'];
+  function render() {
+    questionsNode.replaceChildren();
+    const visible = questions.slice(page * pageSize, (page + 1) * pageSize);
+    for (const item of visible) {
+      const fieldset = document.createElement('fieldset');
+      const legend = document.createElement('legend'); legend.textContent = `${item.id}. ${item.text}`;
+      const choices = document.createElement('div'); choices.className = 'choices';
+      for (let n=1; n<=5; n++) {
+        const label = document.createElement('label');
+        const input = document.createElement('input');
+        input.type='radio'; input.name=`item-${item.id}`; input.value=String(n);
+        input.checked=answers[String(item.id)]===n;
+        input.addEventListener('change', () => { answers[String(item.id)]=n; message.textContent=''; });
+        label.append(input, document.createTextNode(' '+n+' — '+labels[n-1])); choices.append(label);
+      }
+      fieldset.append(legend,choices); questionsNode.append(fieldset);
+    }
+    document.getElementById('progress').textContent = `بخش ${page+1} از ${Math.ceil(questions.length/pageSize)} — ${Object.keys(answers).length} پاسخ از ${questions.length}`;
+    document.getElementById('previous').disabled = page===0;
+    document.getElementById('next').hidden = page >= Math.ceil(questions.length/pageSize)-1;
+    document.getElementById('submit').hidden = !document.getElementById('next').hidden;
+    document.getElementById('submit').disabled = !isOpen;
+  }
+  fetch('/api/survey/questions').then(r=>r.json()).then(data => {
+    questions=data.questions; isOpen=data.open; questionnaireId=data.id;
+    document.getElementById('availability').textContent = isOpen
+      ? 'فرم برای پاسخ‌گویی باز است.'
+      : 'نسخهٔ پیش‌نمایش: متن و کلید پرسش‌نامه هنوز در انتظار تأیید پژوهشی‌اند؛ ثبت پاسخ بسته است.';
+    render();
+  }).catch(() => { document.getElementById('availability').textContent='بارگذاری پرسش‌نامه ناموفق بود.'; });
+  document.getElementById('previous').onclick=()=>{page--; render(); window.scrollTo(0,0);};
+  document.getElementById('next').onclick=()=>{
+    const missing=questions.slice(page*pageSize,(page+1)*pageSize).find(q=>!answers[String(q.id)]);
+    if (missing && isOpen) {message.textContent=`به گویهٔ ${missing.id} پاسخ دهید.`; return;}
+    page++; message.textContent=''; render(); window.scrollTo(0,0);
+  };
+  form.addEventListener('submit',async event=>{
+    event.preventDefault(); message.textContent='';
+    if (!isOpen) return;
+    if (Object.keys(answers).length!==questions.length) { message.textContent='همهٔ گویه‌ها را پاسخ دهید.'; return; }
+    const submit=document.getElementById('submit'); submit.disabled=true;
+    const payload={adult:document.getElementById('adult').checked,first_participation:document.getElementById('first-participation').checked,consent:document.getElementById('consent').checked,
+      writing1:document.getElementById('writing1').value,writing2:document.getElementById('writing2').value,answers,questionnaire_id:questionnaireId};
+    try {
+      const response=await fetch('/api/survey',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+      const result=await response.json(); if(!response.ok) throw new Error(result.error);
+      form.hidden=true;
+      const receipt=document.getElementById('receipt'); receipt.hidden=false; receipt.className='card success';
+      const heading=document.createElement('h2'); heading.textContent='پاسخ شما ثبت شد';
+      const note=document.createElement('p'); note.textContent='این کد را برای حذف احتمالی پاسخ نزد خود نگه دارید. پس از بستن صفحه دوباره نمایش داده نمی‌شود.';
+      const code=document.createElement('code'); code.textContent=result.receipt;
+      receipt.append(heading,note,code); receipt.scrollIntoView();
+    } catch(error) {message.textContent=error.message || 'ثبت پاسخ ناموفق بود.'; submit.disabled=false;}
+  });
+  document.getElementById('withdraw').addEventListener('submit',async event=>{
+    event.preventDefault(); const label=document.getElementById('withdraw-message'); label.textContent='در حال بررسی...';
+    try { const response=await fetch('/api/survey/withdraw',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({receipt:document.getElementById('withdraw-code').value.trim()})});
+      const result=await response.json(); if(!response.ok) throw new Error(result.error);
+      label.textContent=result.message; document.getElementById('withdraw-code').value='';
+    } catch(error) {label.textContent=error.message || 'درخواست حذف ناموفق بود.';}
+  });
+</script>
+</body>
+</html>
+

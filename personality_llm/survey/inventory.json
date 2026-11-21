@@ -1,0 +1,362 @@
+{
+  "id": "ipip_bfas_farsi_50_draft_v4",
+  "approved": false,
+  "approved_by": "",
+  "approved_on": "",
+  "min_items_per_trait": 10,
+  "scale": "1=کاملاً مخالفم؛ 5=کاملاً موافقم",
+  "source_file": "integrations/google_webapp/Code.gs",
+  "wording_status": "Generated from Code.gs; expert review required",
+  "items": [
+    {
+      "id": 1,
+      "text": "مطالب تازه را به‌سرعت درک می‌کنم.",
+      "trait": "openness",
+      "aspect": "Intellect",
+      "reverse": false
+    },
+    {
+      "id": 2,
+      "text": "برنامه‌هایم را به اجرا درمی‌آورم.",
+      "trait": "conscientiousness",
+      "aspect": "Industriousness",
+      "reverse": false
+    },
+    {
+      "id": 3,
+      "text": "به‌راحتی با دیگران دوست می‌شوم.",
+      "trait": "extraversion",
+      "aspect": "Enthusiasm",
+      "reverse": false
+    },
+    {
+      "id": 4,
+      "text": "احساسات دیگران را درک می‌کنم.",
+      "trait": "agreeableness",
+      "aspect": "Compassion",
+      "reverse": false
+    },
+    {
+      "id": 5,
+      "text": "به‌راحتی عصبانی می‌شوم.",
+      "trait": "neuroticism",
+      "aspect": "Volatility",
+      "reverse": false
+    },
+    {
+      "id": 6,
+      "text": "در فهم ایده‌های انتزاعی مشکل دارم.",
+      "trait": "openness",
+      "aspect": "Intellect",
+      "reverse": true
+    },
+    {
+      "id": 7,
+      "text": "وسایلم را این‌طرف و آن‌طرف رها می‌کنم.",
+      "trait": "conscientiousness",
+      "aspect": "Orderliness",
+      "reverse": true
+    },
+    {
+      "id": 8,
+      "text": "با دیگران فاصله نگه می‌دارم.",
+      "trait": "extraversion",
+      "aspect": "Enthusiasm",
+      "reverse": true
+    },
+    {
+      "id": 9,
+      "text": "به مشکلات دیگران علاقه‌ای ندارم.",
+      "trait": "agreeableness",
+      "aspect": "Compassion",
+      "reverse": true
+    },
+    {
+      "id": 10,
+      "text": "احساساتم را کنترل می‌کنم.",
+      "trait": "neuroticism",
+      "aspect": "Volatility",
+      "reverse": true
+    },
+    {
+      "id": 11,
+      "text": "از زیبایی طبیعت لذت می‌برم.",
+      "trait": "openness",
+      "aspect": "Openness",
+      "reverse": false
+    },
+    {
+      "id": 12,
+      "text": "کاری را که شروع می‌کنم به پایان می‌رسانم.",
+      "trait": "conscientiousness",
+      "aspect": "Industriousness",
+      "reverse": false
+    },
+    {
+      "id": 13,
+      "text": "در کارهای گروهی مسئولیت را بر عهده می‌گیرم.",
+      "trait": "extraversion",
+      "aspect": "Assertiveness",
+      "reverse": false
+    },
+    {
+      "id": 14,
+      "text": "به افراد صاحب‌اختیار احترام می‌گذارم.",
+      "trait": "agreeableness",
+      "aspect": "Politeness",
+      "reverse": false
+    },
+    {
+      "id": 15,
+      "text": "دربارهٔ بسیاری از چیزها تردید می‌کنم.",
+      "trait": "neuroticism",
+      "aspect": "Withdrawal",
+      "reverse": false
+    },
+    {
+      "id": 16,
+      "text": "از شعر خوشم نمی‌آید.",
+      "trait": "openness",
+      "aspect": "Openness",
+      "reverse": true
+    },
+    {
+      "id": 17,
+      "text": "وقت خود را تلف می‌کنم.",
+      "trait": "conscientiousness",
+      "aspect": "Industriousness",
+      "reverse": true
+    },
+    {
+      "id": 18,
+      "text": "در تأثیر گذاشتن بر دیگران مهارت چندانی ندارم.",
+      "trait": "extraversion",
+      "aspect": "Assertiveness",
+      "reverse": true
+    },
+    {
+      "id": 19,
+      "text": "فکر می‌کنم از دیگران برترم.",
+      "trait": "agreeableness",
+      "aspect": "Politeness",
+      "reverse": true
+    },
+    {
+      "id": 20,
+      "text": "از آنچه هستم احساس رضایت می‌کنم.",
+      "trait": "neuroticism",
+      "aspect": "Withdrawal",
+      "reverse": true
+    },
+    {
+      "id": 21,
+      "text": "از حل مسائل پیچیده لذت می‌برم.",
+      "trait": "openness",
+      "aspect": "Intellect",
+      "reverse": false
+    },
+    {
+      "id": 22,
+      "text": "نظم و ترتیب را دوست دارم.",
+      "trait": "conscientiousness",
+      "aspect": "Orderliness",
+      "reverse": false
+    },
+    {
+      "id": 23,
+      "text": "وقتی خوشحال هستم، شادی‌ام را نشان می‌دهم.",
+      "trait": "extraversion",
+      "aspect": "Enthusiasm",
+      "reverse": false
+    },
+    {
+      "id": 24,
+      "text": "با احساسات دیگران همدلی می‌کنم.",
+      "trait": "agreeableness",
+      "aspect": "Compassion",
+      "reverse": false
+    },
+    {
+      "id": 25,
+      "text": "حالم به‌آسانی بالا و پایین می‌شود.",
+      "trait": "neuroticism",
+      "aspect": "Volatility",
+      "reverse": false
+    },
+    {
+      "id": 26,
+      "text": "از خواندن متن‌های دشوار دوری می‌کنم.",
+      "trait": "openness",
+      "aspect": "Intellect",
+      "reverse": true
+    },
+    {
+      "id": 27,
+      "text": "شروع جدی کار برایم دشوار است.",
+      "trait": "conscientiousness",
+      "aspect": "Industriousness",
+      "reverse": true
+    },
+    {
+      "id": 28,
+      "text": "برای شروع کار منتظر می‌مانم دیگران پیش‌قدم شوند.",
+      "trait": "extraversion",
+      "aspect": "Assertiveness",
+      "reverse": true
+    },
+    {
+      "id": 29,
+      "text": "به نیازهای دیگران اهمیت نمی‌دهم.",
+      "trait": "agreeableness",
+      "aspect": "Compassion",
+      "reverse": true
+    },
+    {
+      "id": 30,
+      "text": "به‌ندرت خونسردی‌ام را از دست می‌دهم.",
+      "trait": "neuroticism",
+      "aspect": "Volatility",
+      "reverse": true
+    },
+    {
+      "id": 31,
+      "text": "هنر را مهم می‌دانم.",
+      "trait": "openness",
+      "aspect": "Openness",
+      "reverse": false
+    },
+    {
+      "id": 32,
+      "text": "از برنامهٔ زمانی مشخص پیروی می‌کنم.",
+      "trait": "conscientiousness",
+      "aspect": "Orderliness",
+      "reverse": false
+    },
+    {
+      "id": 33,
+      "text": "زیاد می‌خندم.",
+      "trait": "extraversion",
+      "aspect": "Enthusiasm",
+      "reverse": false
+    },
+    {
+      "id": 34,
+      "text": "از تحمیل خواسته‌هایم به دیگران خودداری می‌کنم.",
+      "trait": "agreeableness",
+      "aspect": "Politeness",
+      "reverse": false
+    },
+    {
+      "id": 35,
+      "text": "دربارهٔ موضوعات مختلف نگران می‌شوم.",
+      "trait": "neuroticism",
+      "aspect": "Withdrawal",
+      "reverse": false
+    },
+    {
+      "id": 36,
+      "text": "به‌ندرت در فکرهایم غرق می‌شوم.",
+      "trait": "openness",
+      "aspect": "Openness",
+      "reverse": true
+    },
+    {
+      "id": 37,
+      "text": "به‌راحتی حواسم پرت می‌شود.",
+      "trait": "conscientiousness",
+      "aspect": "Industriousness",
+      "reverse": true
+    },
+    {
+      "id": 38,
+      "text": "آدم چندان پرشور و شوقی نیستم.",
+      "trait": "extraversion",
+      "aspect": "Enthusiasm",
+      "reverse": true
+    },
+    {
+      "id": 39,
+      "text": "به دیگران توهین می‌کنم.",
+      "trait": "agreeableness",
+      "aspect": "Politeness",
+      "reverse": true
+    },
+    {
+      "id": 40,
+      "text": "به‌راحتی خجالت‌زده نمی‌شوم.",
+      "trait": "neuroticism",
+      "aspect": "Withdrawal",
+      "reverse": true
+    },
+    {
+      "id": 41,
+      "text": "زیبایی چیزهایی را می‌بینم که شاید دیگران متوجهشان نشوند.",
+      "trait": "openness",
+      "aspect": "Openness",
+      "reverse": false
+    },
+    {
+      "id": 42,
+      "text": "دوست دارم همه‌چیز دقیقاً همان‌طور که باید باشد.",
+      "trait": "conscientiousness",
+      "aspect": "Orderliness",
+      "reverse": false
+    },
+    {
+      "id": 43,
+      "text": "خودم را رهبر خوبی می‌دانم.",
+      "trait": "extraversion",
+      "aspect": "Assertiveness",
+      "reverse": false
+    },
+    {
+      "id": 44,
+      "text": "دوست دارم برای دیگران کاری انجام دهم.",
+      "trait": "agreeableness",
+      "aspect": "Compassion",
+      "reverse": false
+    },
+    {
+      "id": 45,
+      "text": "از چیزهای زیادی می‌ترسم.",
+      "trait": "neuroticism",
+      "aspect": "Withdrawal",
+      "reverse": false
+    },
+    {
+      "id": 46,
+      "text": "چیزهای تازه را به‌آهستگی یاد می‌گیرم.",
+      "trait": "openness",
+      "aspect": "Intellect",
+      "reverse": true
+    },
+    {
+      "id": 47,
+      "text": "بی‌نظمی مرا ناراحت نمی‌کند.",
+      "trait": "conscientiousness",
+      "aspect": "Orderliness",
+      "reverse": true
+    },
+    {
+      "id": 48,
+      "text": "نظرهایم را برای خودم نگه می‌دارم.",
+      "trait": "extraversion",
+      "aspect": "Assertiveness",
+      "reverse": true
+    },
+    {
+      "id": 49,
+      "text": "از جر و بحث لذت می‌برم.",
+      "trait": "agreeableness",
+      "aspect": "Politeness",
+      "reverse": true
+    },
+    {
+      "id": 50,
+      "text": "به‌راحتی آزرده‌خاطر نمی‌شوم.",
+      "trait": "neuroticism",
+      "aspect": "Volatility",
+      "reverse": true
+    }
+  ]
+}
