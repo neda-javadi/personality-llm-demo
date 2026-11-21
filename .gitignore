@@ -1,6 +1,7 @@
 venv/
 .env
 __pycache__/
+data/
 models/
 data/processed/pseudo_bigfive.csv
 data/processed/bigfive_labeled.csv

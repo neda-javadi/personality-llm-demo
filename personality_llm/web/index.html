@@ -1309,7 +1309,9 @@
         hEmpty:'هنوز تحلیلی ذخیره نشده است.', hDelete:'🗑 حذف', hRestore:'↩ بازگردانی متن', hPick:'انتخاب برای مقایسه',
         hConfirm:'همهٔ تاریخچه برای همیشه پاک شود؟', hRestored:'متن از تاریخچه بازگردانده شد.', hPreviewOnly:'فقط پیش‌نمایش متن در تاریخچه بود و همان بازگردانده شد.',
         hCmpFail:'ساختار این موارد برای مقایسه قابل نمایش نبود.', copy:'📋 کپی', copied:'✅ کپی شد',
-        errGeneric:'خطا در پردازش متن', cmpDetails:'جزئیات ',
+        errGeneric:'خطا در پردازش متن',
+        errAccess:'دسترسی به تحلیل تأیید نشد. صفحه را تازه کنید و اگر از شما خواسته شد، دوباره وارد شوید.',
+        cmpDetails:'جزئیات ',
         sayBest:'بارزترین ویژگی {a} با {b} درصد است.', sayOther:' همچنین {a} با {b} درصد.',
         sayCmp:'مقایسهٔ دو متن. فرد الف بارزترین ویژگی {a} و فرد ب بارزترین ویژگی {b} را دارد.',
         printSub:'گزارش تحلیل'
@@ -1486,7 +1488,9 @@
         hEmpty:'No analysis has been saved yet.', hDelete:'🗑 Delete', hRestore:'↩ Restore text', hPick:'Select to compare',
         hConfirm:'Delete the whole history permanently?', hRestored:'Text restored from history.', hPreviewOnly:'Only a preview of the text was stored; that preview was restored.',
         hCmpFail:'These records could not be displayed for comparison.', copy:'📋 Copy', copied:'✅ Copied',
-        errGeneric:'Error while processing the text', cmpDetails:'Details — ',
+        errGeneric:'Error while processing the text',
+        errAccess:'Analysis access was denied. Refresh the page and sign in again if prompted.',
+        cmpDetails:'Details — ',
         sayBest:'The most prominent trait is {a} at {b} percent.', sayOther:' Also {a} at {b} percent.',
         sayCmp:'Two-text comparison. Person A\u2019s most prominent trait is {a}; Person B\u2019s is {b}.',
         printSub:'Analysis report'
@@ -3043,6 +3047,10 @@
         body: JSON.stringify({ text, mode: method, save }),
         signal
       });
+      if (response.status === 401) throw new Error(t('errAccess'));
+      if (!response.headers.get('Content-Type')?.includes('application/json')) {
+        throw new Error(t('errGeneric'));
+      }
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || t('errGeneric'));
       return data;
