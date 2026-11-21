@@ -2,4 +2,3 @@ joblib>=1.2,<2
 numpy>=1.23,<3
 scipy>=1.9,<2
 scikit-learn>=1.2,<2
-beautifulsoup4>=4.12,<5  # regeneration of the research questionnaire only
