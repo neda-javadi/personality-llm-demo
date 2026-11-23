@@ -1,21 +1,19 @@
-venv/
-.env
+# Local Python environments and caches
+/venv/
+/.venv/
 __pycache__/
-data/
-models/
-data/processed/pseudo_bigfive.csv
-data/processed/bigfive_labeled.csv
-data/processed/survey_responses.sqlite3*
-proposal.txt
-.env.deploy
-data/processed/google_bigfive_labeled.csv
-data/raw/survey_export/
-data/archive/
-data/processed/pseudo_bigfive_review.csv
-data/processed/pseudo_bigfive_run.json
-data/raw/kamtera/
-*.pyc
-data/processed/llm_scores_cache.json
-data/processed/api_cache.json
-models/comparison/
-data/processed/analysis_history.sqlite3*
+*.py[co]
+.pytest_cache/
+
+# Local configuration and private research data
+/.env*
+!/.env.example
+/proposal.txt
+/data/
+
+# Keep only the model files bundled with the demo
+/models/*
+!/models/styles.joblib
+!/models/english_reference/
+/models/english_reference/*
+!/models/english_reference/bigfive.joblib

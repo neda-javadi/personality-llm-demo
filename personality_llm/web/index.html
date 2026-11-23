@@ -294,6 +294,7 @@
   #meterLabel{ min-width:190px; color:var(--muted); }
 
   .actions{ display:flex; align-items:center; gap:14px; margin-top:22px; flex-wrap:wrap; }
+  .dictation-actions{ display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
   button.primary{
     position:relative; overflow:hidden;
     border:0; border-radius:14px; padding:13px 34px; font:inherit; font-weight:700; font-size:1rem;
@@ -1064,6 +1065,10 @@
           <div class="actions">
             <button class="primary" id="submit" type="submit" data-i18n="submit">🔍 تحلیل متن</button>
             <button class="mic" id="mic" type="button" aria-pressed="false" data-i18n-title="micTitle" data-i18n-aria="micAria" title="" aria-label="" hidden>🎙</button>
+            <div class="dictation-actions" id="dictationActions" role="group" data-i18n-aria="dictationActions" aria-label="کنترل‌های دیکته" hidden>
+              <button type="button" class="small" id="resumeDictation" data-i18n="dictationResume">ادامهٔ دیکته</button>
+              <button type="button" class="small" id="redoDictation" data-i18n="dictationRedo">پاک‌کردن آخرین دیکته و ضبط دوباره</button>
+            </div>
             <span id="status" role="status"></span>
             <span class="hint" data-i18n="ctrlHint">Ctrl+Enter برای تحلیل</span>
           </div>
@@ -1176,9 +1181,15 @@
         ph:'بنویسید یا با دکمهٔ 🎙 صحبت کنید. برای مثال: دوست دارم ایده‌های جدید را امتحان کنم و از تجربه‌های متفاوت یاد بگیرم...',
         phB:'متن فرد ب را اینجا بنویسید...',
         micHint:'دیکته از سرویس گفتار مرورگر استفاده می‌کند.', chars:'نویسه',
+        dictationActions:'کنترل‌های دیکته', dictationResume:'ادامهٔ دیکته',
+        dictationRedo:'پاک‌کردن آخرین دیکته و ضبط دوباره',
         cloudMicHint:'صدای حداکثر ۲۰ ثانیه برای تبدیل به متن فارسی به گپ‌جی‌پی‌تی ارسال می‌شود. متن را پیش از تحلیل بازبینی کن.',
         stTranscribing:'در حال تبدیل گفتار به متن…', stTranscriptReady:'متن دیکته اضافه شد؛ پیش از تحلیل آن را بازبینی کن.',
-        stTranscriptStale:'کادر متن در زمان ضبط عوض شد؛ دیکته اضافه نشد.',
+        stRecordingCloud:'در حال ضبط؛ برای تبدیل به متن دوباره روی میکروفون بزن. ضبط پس از ۲۰ ثانیه خودکار تمام می‌شود.',
+        stNoSpeech:'صدای قابل تشخیص به متن تبدیل نشد. میکروفون را بررسی کن و دوباره امتحان کن.',
+        stSpeechTimeout:'تبدیل صدا بیش از حد طول کشید. دوباره با یک جملهٔ کوتاه امتحان کن.',
+        stSpeechServiceError:'تبدیل صدا ناموفق بود: ',
+        stTranscriptStale:'متن تغییر کرد و دیکته متوقف شد. برای گفتن بقیه، «ادامهٔ دیکته» را بزنید.',
         stWaitRecording:'اول ضبط را تمام کن یا صبر کن تا متن دیکته آماده شود.',
         stCloudMicError:'دیکته آماده نشد؛ دوباره ضبط کن یا متن را تایپ کن.',
         speechApiNotice:'خلاصه برای خواندن با صدای مصنوعی فارسی به گپ‌جی‌پی‌تی ارسال می‌شود.',
@@ -1355,9 +1366,15 @@
         ph:'Type or speak in Persian using the 🎙 button. The models are trained on Persian text.',
         phB:'Write Person B\u2019s text here (Persian)...',
         micHint:'Dictation uses your browser’s speech service.', chars:'chars',
+        dictationActions:'Dictation controls', dictationResume:'Continue dictation',
+        dictationRedo:'Clear last dictation and record again',
         cloudMicHint:'Up to 20 seconds of audio is sent to GapGPT for Persian transcription. Review the transcript before analyzing it.',
         stTranscribing:'Transcribing…', stTranscriptReady:'Transcript added. Review it before analysis.',
-        stTranscriptStale:'The input changed during recording; the transcript was not added.',
+        stRecordingCloud:'Recording. Press the microphone again to transcribe. Recording stops automatically after 20 seconds.',
+        stNoSpeech:'No speech was recognized. Check your microphone and try again.',
+        stSpeechTimeout:'Transcription took too long. Try again with a short sentence.',
+        stSpeechServiceError:'Transcription failed: ',
+        stTranscriptStale:'Dictation stopped because the text changed. Select “Continue dictation” to keep speaking.',
         stWaitRecording:'Finish recording or wait for the transcript before running analysis.',
         stCloudMicError:'Dictation failed. Record again or type your text.',
         speechApiNotice:'This button sends the summary to GapGPT to generate Persian speech.',
@@ -1663,6 +1680,7 @@
       autosize(input);
       if (!wrapB.hidden) autosize(input2);
       if (analyzedInput && !isCurrentInput(analyzedInput)) showOutdatedResult();
+      updateDictationActions();
     }
     input.addEventListener('input', updateCount);
     input2.addEventListener('input', updateCount);
@@ -1776,12 +1794,63 @@
        ===================================================== */
     const mic = document.getElementById('mic');
     const micHint = document.getElementById('micHint');
+    const defenseMic = document.getElementById('defenseMicBtn');
+    const dictationActions = document.getElementById('dictationActions');
+    const resumeDictation = document.getElementById('resumeDictation');
+    const redoDictation = document.getElementById('redoDictation');
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     const recordingType = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4']
       .find(type => window.MediaRecorder?.isTypeSupported(type));
     let apiSpeech = false;
     let micSession = null;
+    let browserMicActive = false;
     let toggleBrowserMic = null;
+    const resumableDictation = new WeakSet();
+    const dictatedText = new WeakMap();
+    const dictationEdits = new WeakMap();
+    const dictationSeparator = value => value && !/\s$/.test(value) ? ' ' : '';
+    const hasDictation = field => dictatedText.get(field)?.value === field.value;
+    const dictationBusy = () => busy || defenseMic.disabled || browserMicActive || Boolean(micSession);
+
+    function updateDictationActions(){
+      const field = currentInput();
+      resumeDictation.hidden = !resumableDictation.has(field);
+      redoDictation.hidden = !hasDictation(field);
+      dictationActions.hidden = mic.hidden || (resumeDictation.hidden && redoDictation.hidden);
+      resumeDictation.disabled = redoDictation.disabled = dictationBusy();
+    }
+
+    function rememberDictation(field, start){
+      dictatedText.set(field, { value: field.value, ranges: [[start, field.value.length]] });
+    }
+
+    function preserveManualEdit(field){
+      const edit = dictationEdits.get(field);
+      dictationEdits.delete(field);
+      const take = dictatedText.get(field);
+      if (!take || (!edit && hasDictation(field))) return;
+      // If we cannot identify the edit exactly, leave the text alone and hide the redo action.
+      dictatedText.delete(field);
+      if (!edit || edit.value !== take.value) return;
+      const value = field.value;
+      const delta = value.length - take.value.length;
+      let { start, end } = edit;
+      if (start === end && delta < 0) {
+        start = field.selectionStart;
+        end = start - delta;
+        if (start > edit.start || end < edit.start) return;
+      }
+      const newEnd = end + delta;
+      if (newEnd < start || value.slice(0, start) !== take.value.slice(0, start) ||
+          value.slice(newEnd) !== take.value.slice(end)) return;
+      // Keep the speech portions on either side, but never mark a typed replacement as speech.
+      const ranges = [];
+      for (const [from, to] of take.ranges) {
+        if (from < start) ranges.push([from, Math.min(to, start)]);
+        if (to > end) ranges.push([Math.max(from, end) + delta, to + delta]);
+      }
+      if (ranges.length) dictatedText.set(field, { value, ranges });
+    }
 
     if (SpeechRec) {
       const rec = new SpeechRec();
@@ -1789,60 +1858,109 @@
       rec.continuous = true;
       rec.interimResults = true;
 
-      let wanted = false;
+      let phase = 'idle';
       let base = '';
+      let expectedText = '';
+      let takeStart = 0;
+      let previousTake;
       let target = input;
+      let heard = false;
 
-      const setListening = on => {
-        mic.setAttribute('aria-pressed', String(on));
-        if (on) { setStatus('stListening'); setBuddy('listening', 'bListening'); }
-        else setStatus('');
+      const acceptsResults = () => phase === 'listening' || phase === 'finishing';
+      const targetChanged = () => target.value !== expectedText || (target === input2 && wrapB.hidden);
+      const discardTranscript = () => {
+        if (!acceptsResults()) return;
+        phase = 'discarding';
+        setStatus('stTranscriptStale');
+        rec.abort();
       };
 
       rec.onresult = e => {
+        if (!acceptsResults()) return;
+        if (targetChanged()) { discardTranscript(); return; }
         let finalText = '', interim = '';
         for (let i = 0; i < e.results.length; i++) {
           const tr = e.results[i][0].transcript;
           if (e.results[i].isFinal) finalText += tr; else interim += tr;
         }
-        const sep = base && !/\s$/.test(base) ? ' ' : '';
-        target.value = (base + sep + finalText + interim).slice(0, 12000);
+        const words = finalText + interim;
+        if (words.trim()) heard = true;
+        expectedText = (words.trim() ? base + dictationSeparator(base) + words : base).slice(0, target.maxLength);
+        target.value = expectedText;
+        if (expectedText.slice(takeStart).trim()) rememberDictation(target, takeStart);
+        else if (previousTake?.value === expectedText) dictatedText.set(target, previousTake);
+        else dictatedText.delete(target);
         updateCount();
       };
 
       rec.onerror = e => {
+        if (!acceptsResults()) return;
+        phase = 'discarding';
         if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-          wanted = false;
           setStatus('stMicDenied');
           setBuddy('error', 'bMicDenied');
           buddyIdleLater(6000);
-        } else if (e.error !== 'no-speech' && e.error !== 'aborted') {
+        } else if (e.error === 'no-speech') {
+          setStatus('stNoSpeech');
+        } else if (e.error !== 'aborted') {
           setStatus('stSpeechErr', e.error);
         }
       };
 
       rec.onend = () => {
-        if (wanted) {
-          base = target.value;
-          try { rec.start(); } catch (e) {}
-        } else {
-          mic.setAttribute('aria-pressed', 'false');
-          if (statusKey === 'stListening') setStatus('');
-          if (!busy && buddySvg.getAttribute('data-state') === 'listening') {
-            setBuddy('idle', input.value ? 'bTextReady' : 'bIdle');
-          }
+        if (acceptsResults() && targetChanged()) {
+          setStatus('stTranscriptStale');
+        } else if (phase === 'listening' && heard) {
+          base = expectedText;
+          heard = false;
+          try { rec.start(); return; } catch (error) { setStatus('stSpeechErr', error.name); }
+        } else if (statusKey === 'stListening') {
+          setStatus(phase === 'listening' ? 'stNoSpeech' : '');
+        }
+        phase = 'idle';
+        browserMicActive = false;
+        mic.setAttribute('aria-pressed', 'false');
+        updateDictationActions();
+        if (!busy && buddySvg.getAttribute('data-state') === 'listening') {
+          setBuddy('idle', input.value ? 'bTextReady' : 'bIdle');
         }
       };
 
+      const stopListening = () => {
+        if (phase !== 'listening') return;
+        phase = 'finishing';
+        rec.stop();
+      };
       toggleBrowserMic = () => {
-        if (wanted) { wanted = false; rec.stop(); return; }
+        if (phase === 'listening') { stopListening(); return; }
+        if (phase !== 'idle') return;
         target = currentInput();
-        base = target.value;
-        wanted = true;
-        try { rec.start(); setListening(true); } catch (e) { wanted = false; }
+        base = expectedText = target.value;
+        takeStart = base.length;
+        previousTake = hasDictation(target) ? dictatedText.get(target) : undefined;
+        resumableDictation.add(target);
+        heard = false;
+        phase = 'listening';
+        browserMicActive = true;
+        try {
+          rec.start();
+          mic.setAttribute('aria-pressed', 'true');
+          setStatus('stListening');
+          setBuddy('listening', 'bListening');
+        } catch (error) {
+          phase = 'idle';
+          browserMicActive = false;
+          setStatus('stSpeechErr', error.name);
+        }
+        updateDictationActions();
       };
 
-      form.addEventListener('submit', () => { if (wanted) { wanted = false; rec.stop(); } }, true);
+      [input, input2].forEach(field => {
+        field.addEventListener('input', () => {
+          if (field === target && targetChanged()) discardTranscript();
+        });
+      });
+      form.addEventListener('submit', stopListening, true);
     }
 
     function cloudMicAvailable(){
@@ -1854,6 +1972,7 @@
       mic.hidden = micHint.hidden = !cloud && !toggleBrowserMic;
       micHint.dataset.i18n = cloud ? 'cloudMicHint' : 'micHint';
       micHint.textContent = t(micHint.dataset.i18n);
+      updateDictationActions();
     }
 
     async function recordForApi(){
@@ -1863,61 +1982,128 @@
       }
       const target = currentInput();
       const before = target.value;
-      const session = {};
+      const session = { target, before };
       micSession = session;
-      let stream, timer;
+      resumableDictation.add(target);
+      const request = new AbortController();
+      const targetChanged = () => target.value !== before || (target === input2 && wrapB.hidden);
+      let stream, timer, transcriptionTimer;
       const release = () => {
         clearTimeout(timer);
         stream?.getTracks().forEach(track => track.stop());
+        stream = null;
         mic.setAttribute('aria-pressed', 'false');
       };
-      const finish = key => {
-        release();
+      const finish = (key, extra) => {
+        if (micSession !== session) return;
+        clearTimeout(transcriptionTimer);
         micSession = null;
+        release();
         mic.disabled = false;
-        setStatus(key);
+        setStatus(key, extra);
+        updateDictationActions();
         if (!busy && bubbleKey === 'bListening') setBuddy('idle', input.value ? 'bTextReady' : 'bIdle');
       };
+      session.cancel = () => {
+        request.abort();
+        finish('stTranscriptStale');
+        if (session.recorder?.state === 'recording') session.recorder.stop();
+      };
       mic.disabled = true;
+      updateDictationActions();
       try {
         stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        if (micSession !== session) { stream.getTracks().forEach(track => track.stop()); return; }
+        if (targetChanged()) { session.cancel(); return; }
         const recorder = session.recorder = new MediaRecorder(stream, { mimeType: recordingType });
         const chunks = [];
         recorder.addEventListener('dataavailable', event => { if (event.data.size) chunks.push(event.data); });
         recorder.addEventListener('error', () => finish('stCloudMicError'));
         recorder.addEventListener('stop', async () => {
           if (micSession !== session) return;
+          if (targetChanged()) { session.cancel(); return; }
           release();
           mic.disabled = true;
           setStatus('stTranscribing');
           try {
             const audio = new Blob(chunks, { type: recordingType.split(';')[0] });
+            if (!audio.size) { finish('stNoSpeech'); return; }
+            transcriptionTimer = setTimeout(() => request.abort(new DOMException('Transcription timed out', 'TimeoutError')), 45000);
             const response = await fetch('/api/speech/transcribe', {
               method: 'POST', headers: { 'Content-Type': audio.type }, body: audio,
+              signal: request.signal,
             });
-            const data = await response.json();
-            if (!response.ok || !data.text) { finish('stCloudMicError'); return; }
-            if (target.value !== before || (target === input2 && wrapB.hidden)) { finish('stTranscriptStale'); return; }
-            if (!appendToInput(target, data.text, ' ')) { finish('guideTooLong'); return; }
+            const isJson = response.headers.get('Content-Type')?.includes('application/json');
+            const data = isJson ? await response.json() : null;
+            if (micSession !== session) return;
+            if (!response.ok) {
+              if (typeof data?.error === 'string') finish('stSpeechServiceError', data.error);
+              else finish('stCloudMicError');
+              return;
+            }
+            if (typeof data?.text !== 'string' || !data.text.trim()) { finish('stNoSpeech'); return; }
+            if (targetChanged()) { session.cancel(); return; }
+            const combined = before + dictationSeparator(before) + data.text.trim();
+            if (combined.length > target.maxLength) { finish('guideTooLong'); return; }
+            target.value = combined;
+            rememberDictation(target, before.length);
+            updateCount();
             target.focus();
             finish('stTranscriptReady');
-          } catch { finish('stCloudMicError'); }
+          } catch (error) {
+            finish(error.name === 'TimeoutError' ? 'stSpeechTimeout' : 'stCloudMicError');
+          }
         });
         recorder.start();
         timer = setTimeout(() => { if (recorder.state === 'recording') recorder.stop(); }, 20000);
         mic.disabled = false;
         mic.setAttribute('aria-pressed', 'true');
-        setStatus('stListening');
+        setStatus('stRecordingCloud');
         setBuddy('listening', 'bListening');
       } catch (error) {
         finish(error.name === 'NotAllowedError' ? 'stMicDenied' : 'stCloudMicError');
       }
     }
 
-    mic.addEventListener('click', () => {
-      if (busy || defenseMic.disabled) return;
+    [input, input2].forEach(field => {
+      field.addEventListener('beforeinput', () => {
+        if (hasDictation(field)) {
+          dictationEdits.set(field, { value: field.value, start: field.selectionStart, end: field.selectionEnd });
+        } else {
+          dictationEdits.delete(field);
+        }
+      });
+      field.addEventListener('input', () => {
+        preserveManualEdit(field);
+        if (micSession?.target === field && field.value !== micSession.before) micSession.cancel();
+        updateDictationActions();
+      });
+      field.addEventListener('focus', updateDictationActions);
+    });
+    function startDictation(){
+      if (dictationBusy() || mic.hidden) return;
       if (cloudMicAvailable()) recordForApi();
       else toggleBrowserMic?.();
+    }
+    resumeDictation.addEventListener('click', startDictation);
+    redoDictation.addEventListener('click', () => {
+      const field = currentInput();
+      if (dictationBusy() || mic.hidden || !hasDictation(field)) return;
+      const take = dictatedText.get(field);
+      let value = field.value;
+      for (const [start, end] of take.ranges.slice().reverse()) {
+        value = value.slice(0, start) + value.slice(end);
+      }
+      dictatedText.delete(field);
+      field.value = value;
+      updateCount();
+      startDictation();
+    });
+    mic.addEventListener('click', () => {
+      if (busy || defenseMic.disabled) return;
+      if (browserMicActive) toggleBrowserMic();
+      else if (micSession) recordForApi();
+      else startDictation();
     });
     refreshMicrophone();
 
@@ -2828,7 +3014,6 @@
     const defenseChecks = document.getElementById('defenseChecks');
     const defenseStatus = document.getElementById('defenseReadinessStatus');
     const defenseRefresh = document.getElementById('defenseRefreshBtn');
-    const defenseMic = document.getElementById('defenseMicBtn');
     const defenseAudio = document.getElementById('defenseAudio');
     const defenseOfflineButton = document.getElementById('defenseOfflineBtn');
     const defensePhrase = 'سلام، حال شما چطور است؟';
@@ -2945,6 +3130,7 @@
         return;
       }
       defenseMic.disabled = true;
+      updateDictationActions();
       updateDefense('defenseMic', 'pending');
       let stream;
       try {
@@ -2964,6 +3150,7 @@
       } finally {
         stream?.getTracks().forEach(track => track.stop());
         defenseMic.disabled = false;
+        updateDictationActions();
       }
     }
 
@@ -3017,6 +3204,7 @@
       liveAnalysis?.abort();
       liveAnalysis = null;
       busy = submit.disabled = false;
+      updateDictationActions();
       analyzedInput = null;
       activeProgressSteps = null;
       defenseAudio.pause();
@@ -3110,6 +3298,7 @@
       stopSummarySpeech();
       submit.disabled = true;
       busy = true;
+      updateDictationActions();
       setStatus('stAnalyzing');
       setBuddy('thinking', 'bThinking');
       showSkeleton();
@@ -3135,6 +3324,7 @@
         if (liveAnalysis === controller) {
           liveAnalysis = null;
           submit.disabled = busy = false;
+          updateDictationActions();
           setStatus('');
           activeProgressSteps = null;
           if (!isCurrentInput(requestInput)) { showOutdatedResult(); setBuddy('idle', 'bTextReady'); }

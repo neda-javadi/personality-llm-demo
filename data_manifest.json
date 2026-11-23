@@ -1,0 +1,30 @@
+{
+  "note": "SHA-256 of the exact local copies used for the reported results. A null url means the source gives no stable direct link; pass --url PATH=URL to fetch.",
+  "files": {
+    "data/raw/openpsychometrics/SENTANCES1.zip": {
+      "sha256": "4fbec208ad17a71b6a7f366a81f1cdceeef52c626a520d92593baed071fa152e",
+      "source": "https://openpsychometrics.org/_rawdata/",
+      "url": null
+    },
+    "data/raw/kamtera/Kamtera.json": {
+      "sha256": "1899baa9c9ec851411892b866c11f58437cc624d82d96cb2fcc94ff2358bbbed",
+      "source": null,
+      "url": null
+    },
+    "models/parsbert_base/config.json": {
+      "sha256": "691b71c0655922527055f9b34d7365a1bd51aa3d77d459f67261d838174f24f0",
+      "source": "https://huggingface.co/HooshvareLab/bert-base-parsbert-uncased",
+      "url": "https://huggingface.co/HooshvareLab/bert-base-parsbert-uncased/resolve/main/config.json"
+    },
+    "models/parsbert_base/pytorch_model.bin": {
+      "sha256": "727beeb77f0902f609073e8ceaa9faaa65d42ae36d064a53c8d51bf05c29bdcc",
+      "source": "https://huggingface.co/HooshvareLab/bert-base-parsbert-uncased",
+      "url": "https://huggingface.co/HooshvareLab/bert-base-parsbert-uncased/resolve/main/pytorch_model.bin"
+    },
+    "models/parsbert_base/vocab.txt": {
+      "sha256": "8d960672ac78c1c4c7adcf44dcfe0a4a4073f24ae575fd4ad6b8c7c8d5493a3c",
+      "source": "https://huggingface.co/HooshvareLab/bert-base-parsbert-uncased",
+      "url": "https://huggingface.co/HooshvareLab/bert-base-parsbert-uncased/resolve/main/vocab.txt"
+    }
+  }
+}

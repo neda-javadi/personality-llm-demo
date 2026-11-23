@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f2a43">
+  <title>پرسش‌نامهٔ پژوهش پنج عامل شخصیت</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #14202e; --muted: #5b6878; --line: #e2e8ef; --bg: #f4f6f9; --card: #ffffff;
+      --brand: #0f4c75; --brand-dark: #0b3554; --accent: #14868c; --accent-soft: #e6f4f4;
+      --danger: #b4322b; --radius: 16px;
+      font: 16px/1.95 Vazirmatn, Tahoma, "Segoe UI", sans-serif; color: var(--ink);
+    }
+    * {box-sizing: border-box;}
+    body {margin: 0; background: var(--bg); direction: rtl; text-align: right;}
+    .topbar {position: sticky; top: 0; z-index: 10; background: #ffffffee; backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);}
+    .topbar-in {max-width: 820px; margin: auto; padding: 10px 18px; display: flex; align-items: center; gap: 14px;}
+    .brand {font-weight: 700; color: var(--brand); white-space: nowrap; font-size: .95rem;}
+    .meter {flex: 1; height: 8px; background: #e6ebf1; border-radius: 99px; overflow: hidden;}
+    .meter i {display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--brand), var(--accent)); border-radius: 99px; transition: width .35s ease;}
+    .pct {font-size: .85rem; color: var(--muted); min-width: 38px; text-align: left; direction: ltr;}
+    main {max-width: 820px; margin: auto; padding: 24px 18px 90px;}
+    .hero {background: linear-gradient(135deg, var(--brand-dark), var(--brand) 60%, var(--accent)); color: #fff; border-radius: 22px; padding: 38px 36px; box-shadow: 0 18px 40px #0f2a4333;}
+    .hero small {display: block; color: #bfe6e8; font-weight: 500; margin-bottom: 4px;}
+    .hero h1 {margin: 0 0 10px; font-size: clamp(1.45rem, 4vw, 2rem); line-height: 1.6;}
+    .hero p {margin: 0; color: #e3f0f6; max-width: 640px;}
+    .facts {display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px;}
+    .facts span {background: #ffffff1f; border: 1px solid #ffffff3d; border-radius: 99px; padding: 3px 14px; font-size: .86rem;}
+    .card {background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px 28px; margin: 18px 0; box-shadow: 0 6px 20px #14202e0a;}
+    .step {display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: .9rem; margin-left: 8px;}
+    h2 {margin: 0 0 6px; font-size: 1.2rem; display: flex; align-items: center;}
+    p {margin: 6px 0 12px;}
+    .muted {color: var(--muted);}
+    .notice {background: var(--accent-soft); border: 1px solid #bfe3e4; color: #0d5a5f; border-radius: 12px; padding: 10px 14px; margin: 14px 0 0; font-size: .93rem;}
+    .privacy {display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px;}
+    .privacy div {border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; background: #fafbfd; font-size: .9rem; color: var(--muted);}
+    .privacy b {display: block; color: var(--ink); font-size: .95rem;}
+    .check {display: flex; gap: 10px; align-items: flex-start; padding: 8px 0;}
+    input[type=checkbox] {width: 19px; height: 19px; margin: 6px 0 0; accent-color: var(--accent); flex: none;}
+    label.field {display: block; margin: 20px 0 6px; font-weight: 700;}
+    textarea, input[type=text] {width: 100%; font: inherit; color: inherit; padding: 12px 14px; border: 1px solid #c8d2dd; border-radius: 12px; background: #fcfdfe; direction: rtl; text-align: right;}
+    textarea {min-height: 150px; resize: vertical;}
+    textarea:focus, input[type=text]:focus {outline: 3px solid #14868c33; border-color: var(--accent);}
+    .counter {display: flex; justify-content: space-between; font-size: .83rem; color: var(--muted); margin-top: 4px;}
+    .q {padding: 18px 0; border-bottom: 1px solid var(--line);}
+    .q:last-child {border-bottom: 0;}
+    .q.missing {background: #fdf1f0; border-radius: 12px; padding-inline: 12px; margin-inline: -12px;}
+    .qtext {display: flex; gap: 10px; align-items: baseline; font-weight: 500;}
+    .qnum {flex: none; color: var(--accent); font-weight: 700; font-size: .85rem; min-width: 26px;}
+    .scale {display: flex; justify-content: space-between; align-items: center; gap: 6px; margin: 12px auto 0; max-width: 460px;}
+    .scale label {position: relative; cursor: pointer;}
+    .scale input {position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer;}
+    .scale span {display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 50%; border: 2px solid #c3cfdb; color: var(--muted); font-weight: 700; background: #fff; transition: all .15s ease;}
+    .scale label:hover span {border-color: var(--accent); color: var(--accent);}
+    .scale input:focus-visible + span {outline: 3px solid #14868c55; outline-offset: 2px;}
+    .scale input:checked + span {background: var(--accent); border-color: var(--accent); color: #fff; transform: scale(1.08);}
+    .ends {display: flex; justify-content: space-between; max-width: 460px; margin: 4px auto 0; font-size: .78rem; color: var(--muted);}
+    .actions {display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px;}
+    button {font: inherit; font-weight: 700; border: 0; border-radius: 12px; padding: 10px 26px; cursor: pointer; color: #fff; background: var(--brand); transition: background .15s, transform .15s;}
+    button:hover:not(:disabled) {background: var(--brand-dark); transform: translateY(-1px);}
+    button:focus-visible {outline: 3px solid #14868c66; outline-offset: 3px;}
+    button.secondary {background: #fff; color: var(--brand); border: 1px solid #b9c7d6;}
+    button.secondary:hover:not(:disabled) {background: #f0f5fa;}
+    button:disabled {opacity: .5; cursor: not-allowed;}
+    #send {background: var(--accent);}
+    .error {color: var(--danger); font-weight: 700; min-height: 1.6em; margin: 14px 0 0;}
+    .receipt-code {direction: ltr; unicode-bidi: isolate; display: inline-block; max-width: 100%; overflow-wrap: anywhere; padding: 10px 14px; border-radius: 10px; background: #eef3f8; color: #12344f; font-family: Consolas, monospace;}
+    .consent-box {max-height: 320px; overflow-y: auto; border: 1px solid var(--line); background: #fafbfd; border-radius: 12px; padding: 14px 18px; margin: 12px 0 8px; font-size: .94rem; line-height: 2;}
+    .consent-box h3 {margin: 14px 0 2px; font-size: 1rem; color: var(--brand);}
+    .consent-box h3:first-child {margin-top: 0;}
+    .consent-box ul {margin: 4px 0; padding-inline-start: 22px;}
+    .hp {position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden;}
+    [hidden] {display: none !important;}
+    @media (max-width: 640px) {
+      .privacy {grid-template-columns: 1fr;} .hero {padding: 26px 20px;} .card {padding: 20px 16px;}
+      .scale span {width: 42px; height: 42px;} .brand {display: none;}
+    }
+    @media (prefers-reduced-motion: reduce) {* {transition: none !important;}}
+  </style>
+</head>
+<body>
+<div class="topbar"><div class="topbar-in">
+  <span class="brand">پژوهش پنج عامل شخصیت</span>
+  <div class="meter" role="progressbar" aria-label="پیشرفت" aria-valuemin="0" aria-valuemax="100"><i id="meter"></i></div>
+  <span class="pct" id="pct">0%</span>
+</div></div>
+<main>
+  <header class="hero">
+    <small>پژوهش دانشگاهی · نوشتار فارسی و شخصیت</small>
+    <h1>پرسش‌نامهٔ پنج عامل شخصیت</h1>
+    <p>پاسخ شما به گویه‌ها، همراه با دو نوشتهٔ کوتاه فارسی، برای آموزش و ارزیابی یک مدل پژوهشی به کار می‌رود. این ابزار برای تشخیص بالینی نیست.</p>
+    <div class="facts"><span>۵۰ جمله</span><span>دو نوشتهٔ کوتاه</span><span>حدود ۱۵ تا ۲۰ دقیقه</span><span>بدون ورود و ایمیل</span></div>
+  </header>
+
+  <p id="availability" class="notice" role="status">در حال آماده‌سازی فرم...</p>
+
+  <form id="survey" hidden novalidate>
+    <div class="hp" aria-hidden="true"><label>Website <input id="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+    <section class="card">
+      <h2><span class="step">۱</span>رضایت آگاهانه و نوشته‌ها</h2>
+      <p class="muted">لطفاً متن زیر را تا پایان بخوانید، سپس سه مورد را تأیید کنید و به دو موضوع با واژه‌های خودتان پاسخ دهید.</p>
+      <div class="consent-box" tabindex="0" role="region" aria-label="متن رضایت‌نامه">
+        <h3>هدف پژوهش</h3>
+        <p>این پژوهش دانشگاهی بررسی می‌کند که نوشتار فارسی چه ارتباطی با ویژگی‌های شخصیتی (مدل پنج عامل) دارد. پاسخ‌ها و نوشته‌های شما برای آموزش و ارزیابی یک مدل پژوهشی زبانی استفاده می‌شود. این ابزار برای تشخیص یا درمان بالینی نیست و نتیجهٔ فردی به شما داده نمی‌شود.</p>
+        <h3>از شما چه خواسته می‌شود</h3>
+        <p>پاسخ به ۵۰ جمله و نوشتن دو متن کوتاه فارسی؛ در مجموع حدود ۱۵ تا ۲۰ دقیقه.</p>
+        <h3>شرکت داوطلبانه و انصراف</h3>
+        <ul>
+          <li>شرکت کاملاً داوطلبانه است و هر زمان پیش از زدن دکمهٔ «ثبت نهایی» می‌توانید صفحه را ببندید؛ در این صورت هیچ داده‌ای ذخیره نمی‌شود.</li>
+          <li>پس از ثبت، یک «شناسهٔ پیگیری» نمایش داده می‌شود. اگر بعداً خواستید پاسخ‌هایتان حذف شود، همین شناسه را برای پژوهشگر ایمیل کنید. چون داده‌ها ناشناس‌اند، بدون این شناسه امکان یافتن و حذف پاسخ شما نیست.</li>
+        </ul>
+        <h3>محرمانگی و نگهداری داده</h3>
+        <ul>
+          <li>نام، ایمیل، شمارهٔ تلفن و نشانی IP شما ثبت نمی‌شود. لطفاً در نوشته‌ها نام خود، نام دیگران، نشانی یا اطلاعات تماس نیاورید.</li>
+          <li>پاسخ‌ها به‌صورت خودکار پس از زدن «ثبت نهایی» در یک فایل خصوصی (Google Sheets) ذخیره می‌شود که فقط پژوهشگر به آن دسترسی دارد. داده‌ها روی سرورهای Google نگهداری می‌شوند.</li>
+          <li>برای تحلیل پژوهشی، نوشته‌های شما ممکن است پس از حذف خودکار ایمیل، لینک و شمارهٔ تماس به یک API مدل زبانی (GapGPT) فرستاده شود. نام و نشانی خودکار حذف نمی‌شود؛ بنابراین آن‌ها را در نوشته‌ها نیاورید.</li>
+          <li>نتایج پژوهش فقط به‌صورت تجمیعی گزارش می‌شود. ممکن است داده‌های ناشناس‌شده برای بازتولید نتایج علمی در اختیار پژوهشگران دیگر قرار گیرد.</li>
+        </ul>
+        <h3>مزایا و خطرها</h3>
+        <p>مشارکت شما به پیشرفت پژوهش دربارهٔ زبان فارسی کمک می‌کند. خطر خاصی بیش از زندگی روزمره وجود ندارد؛ در صورت ناراحتی از موضوعی، آن را ننویسید یا شرکت را رها کنید.</p>
+        <h3>تماس با پژوهشگر</h3>
+        <p>ندا جوادی (Neda Javadi)، دانشجوی کارشناسی ارشد هوش مصنوعی و رباتیک، دانشگاه آزاد اسلامی واحد الکترونیک  </p>
+      </div>
+      <label class="check"><input id="adult" type="checkbox"><span>تأیید می‌کنم ۱۸ سال یا بیشتر دارم.</span></label>
+      <label class="check"><input id="first" type="checkbox"><span>تأیید می‌کنم قبلاً در این پژوهش پاسخ ثبت نکرده‌ام.</span></label>
+      <label class="check"><input id="consent" type="checkbox"><span>متن رضایت‌نامه را خوانده‌ام و با شرکت داوطلبانه و ثبت و استفادهٔ پژوهشی از پاسخ‌ها و نوشته‌هایم موافقم.</span></label>
+      <label class="field" for="writing1">دربارهٔ یک چالش واقعی و نحوهٔ برخورد خود با آن بنویسید.</label>
+      <textarea id="writing1" maxlength="2500" placeholder="تجربه را با واژه‌های خودتان توصیف کنید..."></textarea>
+      <div class="counter"><span>حداقل ۸۰ نویسه، بدون نام و اطلاعات تماس</span><span id="c1">۰ / ۲۵۰۰</span></div>
+      <label class="field" for="writing2">دربارهٔ چیزی که اخیراً آموخته‌اید و روند یادگیری آن بنویسید.</label>
+      <textarea id="writing2" maxlength="2500" placeholder="توضیح دهید چگونه آن را یاد گرفتید..."></textarea>
+      <div class="counter"><span>حداقل ۸۰ نویسه، بدون نام و اطلاعات تماس</span><span id="c2">۰ / ۲۵۰۰</span></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">۲</span>گویه‌های شخصیت</h2>
+      <p class="muted">هر جمله را بر اساس آنچه معمولاً دربارهٔ شما درست است پاسخ دهید. پاسخ درست یا غلط وجود ندارد.</p>
+      <div class="counter"><span id="progress" aria-live="polite"></span><span id="completion"></span></div>
+      <div id="questions"></div>
+      <div class="actions">
+        <button id="prev" class="secondary" type="button">صفحهٔ قبل</button>
+        <button id="next" type="button">صفحهٔ بعد</button>
+        <button id="send" type="submit" hidden>ثبت نهایی پاسخ‌ها</button>
+      </div>
+      <p id="message" class="error" role="alert"></p>
+    </section>
+  </form>
+
+  <section id="receipt" class="card" hidden></section>
+
+</main>
+<script>
+  'use strict';
+  let questions = [], version = '', page = 0, isOpen = false, done = false;
+  const answers = {};
+  const pageSize = 10;
+  const $ = id => document.getElementById(id);
+  const fa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+  const clean = s => s.replace(/[\s\u200c]+/g, ' ').trim();
+
+  function updateMeter() {
+    const parts = 3 + 2 + (questions.length || 1);   // checks + writings + items
+    let got = ['adult', 'first', 'consent'].filter(i => $(i).checked).length;
+    got += ['writing1', 'writing2'].filter(i => clean($(i).value).length >= 80).length;
+    got += Object.keys(answers).length;
+    const p = Math.round(100 * got / parts);
+    $('meter').style.width = p + '%'; $('pct').textContent = fa(p) + '٪';
+  }
+
+  function render() {
+    const node = $('questions'); node.replaceChildren();
+    questions.slice(page * pageSize, (page + 1) * pageSize).forEach(item => {
+      const box = document.createElement('div'); box.className = 'q'; box.id = 'q' + item.id;
+      const t = document.createElement('div'); t.className = 'qtext';
+      const n = document.createElement('span'); n.className = 'qnum'; n.textContent = fa(item.id);
+      const s = document.createElement('span'); s.textContent = item.text;
+      t.append(n, s);
+      const scale = document.createElement('div'); scale.className = 'scale';
+      scale.setAttribute('role', 'radiogroup'); scale.setAttribute('aria-label', item.text);
+      for (let v = 1; v <= 5; v++) {
+        const label = document.createElement('label');
+        const r = document.createElement('input'); r.type = 'radio'; r.name = 'q' + item.id; r.value = v;
+        r.checked = answers[String(item.id)] === v;
+        r.onchange = () => { answers[String(item.id)] = v; box.classList.remove('missing'); $('message').textContent = ''; counts(); updateMeter(); };
+        const sp = document.createElement('span'); sp.textContent = fa(v);
+        label.append(r, sp); scale.append(label);
+      }
+      const ends = document.createElement('div'); ends.className = 'ends';
+      const e1 = document.createElement('span'); e1.textContent = 'کاملاً مخالفم';
+      const e2 = document.createElement('span'); e2.textContent = 'کاملاً موافقم';
+      ends.append(e1, e2);
+      box.append(t, scale, ends); node.append(box);
+    });
+    counts();
+    $('prev').disabled = page === 0;
+    $('next').hidden = page >= Math.ceil(questions.length / pageSize) - 1;
+    $('send').hidden = !$('next').hidden; $('send').disabled = !isOpen;
+    updateMeter();
+  }
+  function counts() {
+    $('progress').textContent = 'بخش ' + fa(page + 1) + ' از ' + fa(Math.ceil(questions.length / pageSize));
+    $('completion').textContent = fa(Object.keys(answers).length) + ' از ' + fa(questions.length) + ' پاسخ';
+  }
+  function firstMissing() {
+    return questions.slice(page * pageSize, (page + 1) * pageSize).find(q => !answers[String(q.id)]);
+  }
+  function flag(q) {
+    const el = $('q' + q.id); el.classList.add('missing'); el.scrollIntoView({behavior: 'smooth', block: 'center'});
+  }
+
+  google.script.run.withSuccessHandler(data => {
+    version = data.id; questions = data.questions; isOpen = data.open;
+    $('availability').textContent = data.open ? 'فرم آمادهٔ پاسخ‌گویی است.' : 'ثبت پاسخ فعلاً در دسترس نیست. لطفاً کمی بعد دوباره تلاش کنید.';
+    $('survey').hidden = false; render();
+  }).withFailureHandler(e => $('availability').textContent = e.message || 'خطا در دریافت فرم.').getPublicQuestions();
+
+  ['adult', 'first', 'consent'].forEach(i => $(i).addEventListener('change', updateMeter));
+  [['writing1', 'c1'], ['writing2', 'c2']].forEach(([a, b]) => $(a).addEventListener('input', () => {
+    $(b).textContent = fa($(a).value.length) + ' / ' + fa(2500); updateMeter();
+  }));
+  window.addEventListener('beforeunload', e => {
+    if (!done && Object.keys(answers).length) { e.preventDefault(); e.returnValue = ''; }
+  });
+
+  $('prev').onclick = () => { if (page > 0) page--; render(); window.scrollTo(0, 0); };
+  $('next').onclick = () => {
+    const m = firstMissing();
+    if (m && isOpen) { $('message').textContent = 'لطفاً به پرسش ' + fa(m.id) + ' پاسخ دهید.'; flag(m); return; }
+    page++; render(); window.scrollTo(0, 0);
+  };
+
+  $('survey').onsubmit = event => {
+    event.preventDefault();
+    if (!isOpen) return;
+    const msg = t => { $('message').textContent = t; };
+    if (!$('adult').checked || !$('first').checked || !$('consent').checked) { msg('هر سه تأییدیهٔ بخش اول لازم است.'); $('adult').scrollIntoView({block: 'center'}); return; }
+    const w1 = $('writing1').value, w2 = $('writing2').value;
+    if (clean(w1).length < 80 || clean(w2).length < 80) { msg('هر دو نوشته باید دست‌کم ۸۰ نویسه باشند.'); $('writing1').scrollIntoView({block: 'center'}); return; }
+    const m = firstMissing(); if (m) { msg('لطفاً به پرسش ' + fa(m.id) + ' پاسخ دهید.'); flag(m); return; }
+    if (Object.keys(answers).length !== questions.length) { msg('به همهٔ پرسش‌ها پاسخ دهید.'); return; }
+    $('send').disabled = true; msg('در حال ثبت...');
+    const payload = {questionnaire_id: version, adult: true, first_participation: true, consent: true,
+      writing1: w1, writing2: w2, answers, website: $('website').value};
+    google.script.run.withSuccessHandler(result => {
+      done = true; $('survey').hidden = true;
+      const box = $('receipt'); box.hidden = false;
+      const h = document.createElement('h2'); h.textContent = 'سپاس؛ پاسخ شما ثبت شد';
+      const p = document.createElement('p'); p.textContent = 'پاسخ‌های شما به‌صورت خودکار ذخیره شد. از وقتی که گذاشتید سپاسگزاریم.';
+      const p2 = document.createElement('p'); p2.textContent = 'شناسهٔ پیگیری شما (برای درخواست حذف پاسخ، آن را نگه دارید):';
+      const code = document.createElement('span'); code.className = 'receipt-code'; code.textContent = (result && result.id) || '';
+      box.append(h, p, p2, code); $('meter').style.width = '100%'; $('pct').textContent = fa(100) + '٪';
+      box.scrollIntoView({behavior: 'smooth'});
+    }).withFailureHandler(error => {
+      msg(error.message || 'ثبت پاسخ ناموفق بود.'); $('send').disabled = false;
+    }).submitSurvey(payload);
+  };
+
+</script>
+</body>
+</html>
