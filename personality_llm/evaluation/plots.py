@@ -6,16 +6,16 @@ Writes ``metrics.png`` (MAE and Pearson with 95% intervals) and ``scatter.png``
 """
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
 import numpy as np
 
 from personality_llm.schema import TRAITS
-from personality_llm.evaluation.compare_methods import (DEFAULT_CACHE, DEFAULT_LABELED, DEFAULT_OUTPUT,
-                                                        llm_predictions, load_reference,
-                                                        trained_loo_predictions)
-from personality_llm.evaluation.metrics import SPREAD_RATIO_MIN
+from personality_llm.evaluation.compare_methods import (DEFAULT_CACHE, DEFAULT_LABELED, DEFAULT_MODEL,
+                                                        DEFAULT_OUTPUT, scored_predictions)
+from personality_llm.evaluation.metrics import SPREAD_RATIO_MIN, evaluate
 
 METHOD_LABELS = {"constant_mean_baseline": "Constant mean", "llm": "LLM (API)",
                  "trained_model": "Questionnaire model (LOO)",
@@ -26,7 +26,7 @@ METHOD_COLORS = {"constant_mean_baseline": "#8a8f98", "llm": "#d9822b", "trained
                  "llm_calibrated": "#b5322f", "parsbert_loo": "#5c8a3a", "dataset_model": "#7a5ca8",
                  "dataset_calibrated": "#1f7a6b"}
 SCATTER_METHODS = ("llm", "llm_calibrated", "dataset_model", "dataset_calibrated",
-                   "trained_model")
+                   "trained_model", "parsbert_loo")
 
 
 def _pyplot():
@@ -40,9 +40,9 @@ def _interval(report, method, metric):
     section = report.get("uncertainty", {}).get(method, {}).get("mean", {})
     value = report["methods"][method]["mean"].get(metric)
     bounds = section.get(metric + "_ci")
-    if value is None or not bounds:
+    if value is None or not bounds or None in bounds:
         return value, None
-    return value, (value - bounds[0], bounds[1] - value)
+    return value, bounds
 
 
 def plot_metrics(report, path):
@@ -56,10 +56,11 @@ def plot_metrics(report, path):
                 axis.text(position, 0.5, "no\nsignal", ha="center", va="center",
                           transform=axis.get_xaxis_transform(), color="#555555", fontsize=8)
                 continue
-            bars = axis.bar(position, value, color=METHOD_COLORS.get(method, "#444444"))
+            axis.bar(position, value, color=METHOD_COLORS.get(method, "#444444"))
             if error:
-                axis.errorbar(position, value, yerr=[[error[0]], [error[1]]], color="black", capsize=4)
-            top = value + (error[1] if error else 0)
+                axis.errorbar(position, np.mean(error), yerr=(error[1] - error[0]) / 2,
+                              color="black", capsize=4)
+            top = max(value, error[1]) if error else value
             axis.annotate(f"{value:.3f}", (position, top), textcoords="offset points",
                           xytext=(0, 4), ha="center", fontsize=8)
         axis.set_xticks(range(len(report["methods"])))
@@ -89,6 +90,13 @@ def trait_label(actual, predicted):
 def plot_scatter(rows, predictions, path):
     pyplot = _pyplot()
     methods = [name for name in SCATTER_METHODS if predictions.get(name)]
+    if not methods:
+        figure, axis = pyplot.subplots(figsize=(6, 2))
+        axis.axis("off")
+        axis.text(.5, .5, "No jointly scored predictions", ha="center", va="center")
+        figure.savefig(path, dpi=160)
+        pyplot.close(figure)
+        return
     figure, axes = pyplot.subplots(len(methods), len(TRAITS), figsize=(14, 3.2 * len(methods)),
                                    squeeze=False)
     for row_index, method in enumerate(methods):
@@ -120,34 +128,33 @@ def main():
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     args = parser.parse_args()
     report = json.loads(args.comparison.read_text(encoding="utf-8"))
-    sample = (report.get("methods", {}).get("trained_model") or {}).get("n")
-    if isinstance(sample, int):
-        METHOD_LABELS["trained_model"] = f"Trained (n={sample}, LOO)"
+    if report.get("labeled_sha256") != hashlib.sha256(args.labeled.read_bytes()).hexdigest():
+        parser.error("Report and label file do not match; rebuild comparison.json first.")
+    trained = report["trained_status"]
+    mode = trained.get("mode")
+    METHOD_LABELS["trained_model"] = {
+        "leave_one_out_cv": "Questionnaire model (LOO)",
+        "disjoint_fit": "Questionnaire model (disjoint fit)",
+        "unverified_saved_model": "Questionnaire model (unverified)",
+    }.get(mode, "Questionnaire model")
+    dataset_path = report["dataset_status"].get("model_path")
+    rows, _, _, available, _ = scored_predictions(
+        args.labeled, split=report["split"], offline=True, cache_path=args.cache,
+        model_path=trained.get("model_path", DEFAULT_MODEL),
+        trained_cv=mode != "unverified_saved_model" and "trained_model" in report["methods"],
+        dataset_model_path=dataset_path,
+        repeats=report["llm_status"]["repeats"], llm_model=report["llm_status"]["model"])
+    predictions = {name: available.get(name, {}) for name in SCATTER_METHODS
+                   if name in report["methods"]}
+    if predictions:
+        rows = [row for row in rows if all(row.participant_id in found for found in predictions.values())]
+        if len(rows) != report["n_compared"] or any(
+                evaluate([row.scores for row in rows], [found[row.participant_id] for row in rows],
+                         report["threshold"]) != report["methods"][name]
+                for name, found in predictions.items()):
+            parser.error("Predictions changed since the comparison; rebuild comparison.json first.")
     args.output.mkdir(parents=True, exist_ok=True)
     plot_metrics(report, args.output / "metrics.png")
-    rows, _, _ = load_reference(args.labeled, report.get("split", "all"))
-    llm, _ = llm_predictions(rows, cache_path=args.cache, offline=True)
-    trained, _ = trained_loo_predictions(rows)
-    available = report.get("methods", {})
-    predictions = {"llm": llm, "trained_model": trained}
-    if "llm_calibrated" in available:
-        # Must be the leave-one-out predictions the report scored, not a calibration
-        # fitted on all respondents: the latter is in-sample and changes both r and
-        # which traits clear the spread gate.
-        from personality_llm.training.llm_calibration import leave_one_out
-        calibrated = leave_one_out([llm[row.participant_id] for row in rows],
-                                   [row.scores for row in rows])
-        predictions["llm_calibrated"] = {row.participant_id: list(values)
-                                         for row, values in zip(rows, calibrated)}
-    if "dataset_model" in available:
-        from personality_llm.evaluation.compare_methods import dataset_predictions
-        predictions["dataset_model"], _ = dataset_predictions(rows, offline=True)
-    if "dataset_calibrated" in available and "dataset_model" in predictions:
-        from personality_llm.training.llm_calibration import leave_one_out
-        raw = [predictions["dataset_model"][row.participant_id] for row in rows]
-        calibrated = leave_one_out(raw, [row.scores for row in rows])
-        predictions["dataset_calibrated"] = {row.participant_id: list(values)
-                                             for row, values in zip(rows, calibrated)}
     plot_scatter(rows, predictions, args.output / "scatter.png")
     print("Saved:", args.output / "metrics.png", args.output / "scatter.png")
 

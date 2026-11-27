@@ -28,8 +28,8 @@ def fit(raw, truth, shrinkage=DEFAULT_SHRINKAGE):
     (reporting an introvert as extraverted), and on this sample such slopes are
     noise rather than a reproducible reversal.
 
-    ``shrinkage`` is a relative ridge penalty: 0 is ordinary least squares, 0.5
-    halves the slope, and a predictor with no covariance at all always gets 0.
+    ``shrinkage`` is a relative ridge penalty: 0 is ordinary least squares and
+    0.5 multiplies the slope by two thirds before the nonnegative constraint.
     """
     raw = np.asarray(raw, float)
     truth = np.asarray(truth, float)
@@ -56,23 +56,15 @@ def apply(raw, params):
 
 
 def leave_one_out(raw, truth, shrinkage=DEFAULT_SHRINKAGE):
-    """Out-of-fold calibrated scores whose intercept does not leak the respondent.
-
-    The slope is fitted on the other respondents only, but the intercept is
-    anchored to the full-sample means. Fitting the intercept out-of-fold would
-    subtract ``-y_i / (n - 1)`` from the prediction of respondent ``i`` and
-    manufacture a strong negative correlation that says nothing about the method.
-    """
+    """Predict each respondent using slope and centers fitted on the others."""
     raw = np.asarray(raw, float)
     truth = np.asarray(truth, float)
-    raw_center, truth_center = raw.mean(axis=0), truth.mean(axis=0)
+    if len(raw) < 4:
+        raise ValueError("برای ارزیابی کنارگذاری تک‌نفرهٔ کالیبراسیون دست‌کم چهار نمونه لازم است.")
     predictions = []
     for index in range(len(raw)):
-        keep = [other for other in range(len(raw)) if other != index]
+        keep = np.arange(len(raw)) != index
         params = fit(raw[keep], truth[keep], shrinkage)
-        for column, key in enumerate(TRAITS):
-            params["traits"][key]["raw_mean"] = float(raw_center[column])
-            params["traits"][key]["truth_mean"] = float(truth_center[column])
         predictions.append(apply(raw[index], params))
     return np.asarray(predictions)
 
@@ -85,7 +77,7 @@ def evaluation(raw, truth, shrinkage=DEFAULT_SHRINKAGE):
     truth = np.asarray(truth, float)
     calibrated = leave_one_out(raw, truth, shrinkage)
     return {
-        "mode": "leave_one_out",
+        "mode": "strict_leave_one_out",
         "raw_mae": round(float(np.abs(raw - truth).mean()), 4),
         "calibrated_mae": round(float(np.abs(calibrated - truth).mean()), 4),
         "constant_baseline_mae": leave_one_out_baseline(truth, 0.5)["mean"]["mae"],
@@ -108,6 +100,8 @@ def main():
     rows, _, _ = compare_methods.load_reference(args.labeled)
     predictions, status = compare_methods.llm_predictions(rows, cache_path=args.cache, offline=True)
     rows = [row for row in rows if row.participant_id in predictions]
+    if len(rows) < 4:
+        parser.error("برای ارزیابی کالیبراسیون دست‌کم چهار نمونهٔ ذخیره‌شده لازم است.")
     raw = np.array([predictions[row.participant_id] for row in rows], float)
     truth = np.array([row.scores for row in rows], float)
     params = fit(raw, truth, args.shrinkage)

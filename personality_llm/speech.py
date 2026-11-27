@@ -14,27 +14,34 @@ FORMATS = {"audio/webm": "webm", "audio/ogg": "ogg", "audio/mp4": "mp4", "audio/
 STT_MODEL = "whisper-1"
 TTS_MODEL = "gemini-3.8-flash-tts"
 TTS_VOICE = "Kore"
-GAPGPT_AUDIO_URL = "https://api.gapgpt.app/v1"
+GAPGPT_AUDIO_HOSTS = {"api.gapgpt.ir", "api.gapgpt.app"}
 
 
 class SpeechError(RuntimeError):
     pass
 
 
-def configured(settings):
+def audio_base_url(settings):
     try:
         base = urlsplit(settings.get("GAPGPT_BASE_URL", ""))
     except ValueError:
-        return False
-    return bool(settings.get("GAPGPT_API_KEY") and base.scheme == "https"
-                and base.netloc == "api.gapgpt.app" and base.path.rstrip("/") == "/v1"
-                and not (base.query or base.fragment))
+        return None
+    if (settings.get("GAPGPT_API_KEY") and base.scheme == "https"
+            and base.netloc in GAPGPT_AUDIO_HOSTS and base.path.rstrip("/") == "/v1"
+            and not (base.query or base.fragment)):
+        return f"https://{base.netloc}/v1"
+    return None
+
+
+def configured(settings):
+    return audio_base_url(settings) is not None
 
 
 def _send(path, data, headers, settings, limit):
-    if not configured(settings):
+    base_url = audio_base_url(settings)
+    if base_url is None:
         raise SpeechError("سرویس صوتی گپ‌جی‌پی‌تی تنظیم نشده است.")
-    request = Request(GAPGPT_AUDIO_URL + path, data=data, headers=headers)
+    request = Request(base_url + path, data=data, headers=headers)
     request.add_unredirected_header("Authorization", "Bearer " + settings["GAPGPT_API_KEY"])
     try:
         with urlopen(request, timeout=35) as response:

@@ -1,7 +1,7 @@
-"""Five-seed baselines, pseudo-label ablation, and optional Transformer/MLP study.
+"""Compare model families and pseudo-label ablations on a participant split.
 
-The fixed, participant-level test set is evaluated only with --final after
-recruitment closes. Development reports contain validation scores only.
+The final study and the small-sample benchmark use separate reports. The
+benchmark's fixed holdout is internal to the pilot, never an independent test.
 """
 
 import argparse
@@ -23,7 +23,7 @@ from sklearn.metrics import (confusion_matrix, f1_score,
 from sklearn.model_selection import train_test_split
 from sklearn.multioutput import MultiOutputRegressor
 from sklearn.svm import SVR
-from scipy.sparse import vstack as sparse_vstack
+from scipy.sparse import hstack as sparse_hstack, vstack as sparse_vstack
 from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.pipeline import Pipeline
 
@@ -31,10 +31,20 @@ from personality_llm.config import SEED
 from personality_llm.schema import TRAITS
 from personality_llm.text import normalize
 from personality_llm.evaluation.metrics import evaluate
-from personality_llm.training.labels import read_participants, read_rows, split_summary
+from personality_llm.training.labels import DEFAULT_MIN_CONFIDENCE, load_labeled, read_participants, split_summary
 
 
 ROOT = Path(__file__).resolve().parents[2]
+PILOT_OUTPUT = ROOT / "models" / "proposal_pilot"
+PSEUDO_WEIGHT = 0.25
+ABLATIONS = {
+    "pseudo_effect_on_parsbert_mlp": ("transformer_mlp", "transformer_mlp_pseudo"),
+    "pseudo_effect_on_parsbert_ridge": ("transformer_ridge", "transformer_ridge_pseudo"),
+    "parsbert_vs_tfidf_with_reference_labels": ("deep_mlp", "transformer_mlp"),
+    "parsbert_vs_tfidf_with_pseudo_labels": ("deep_mlp_pseudo", "transformer_mlp_pseudo"),
+    "pseudo_effect_on_hybrid_mlp": ("hybrid_mlp", "hybrid_mlp_pseudo"),
+    "tfidf_addition_to_parsbert_mlp_with_pseudo_labels": ("transformer_mlp_pseudo", "hybrid_mlp_pseudo"),
+}
 
 
 class HazmText(BaseEstimator, TransformerMixin):
@@ -77,6 +87,7 @@ class TorchRegressor:
         inputs = torch.from_numpy(x)
         targets = torch.from_numpy(y)
         sample_weights = torch.from_numpy(weights)
+        mean_weight = sample_weights.mean()
         val_inputs = torch.from_numpy(x_val)
         best, stale, state = float("inf"), 0, None
         for epoch in range(self.epochs):
@@ -85,7 +96,7 @@ class TorchRegressor:
             for batch in indices.split(self.batch_size):
                 optim.zero_grad()
                 error = (self.net(inputs[batch]) - targets[batch]).square().mean(1)
-                loss = (error * sample_weights[batch]).sum() / sample_weights[batch].sum()
+                loss = (error * sample_weights[batch]).mean() / mean_weight
                 loss.backward()
                 optim.step()
             self.net.eval()
@@ -162,6 +173,8 @@ def metric_report(y_true, y_pred):
         row["weighted_f1"] = round(float(f1_score(binary_real, binary_pred, average="weighted", zero_division=0)), 4)
         row["confusion_matrix"] = confusion_matrix(binary_real, binary_pred, labels=[False, True]).tolist()
         report["per_trait"][trait] = row
+    report["mean"]["weighted_f1"] = _mean_or_none(
+        row["weighted_f1"] for row in report["per_trait"].values())
     return report
 
 
@@ -170,37 +183,70 @@ def _mean_or_none(values):
     return round(statistics.mean(values), 4) if values else None
 
 
-def features(kind, train_text, val_text, pseudo_text, *, encoder=None, hazm=False):
-    if kind == "semantic":
-        if not encoder:
-            raise ValueError("Transformer weights must be cached locally and --encoder supplied")
+class FrozenFeatures:
+    """Reuse fixed encoder vectors within one run; never save participant text."""
+
+    def __init__(self, encoder, hazm):
         from personality_llm.training.transformer_features import TransformerFeatures
         transformer = TransformerFeatures(encoder)
-        extractor = Pipeline([("hazm", HazmText()), ("transformer", transformer)]) if hazm else transformer
-        extractor.fit(train_text)
-        return (extractor, extractor.transform(train_text), extractor.transform(val_text),
-                extractor.transform(pseudo_text) if pseudo_text else None)
+        self.extractor = (Pipeline([("hazm", HazmText()), ("transformer", transformer)])
+                          if hazm else transformer)
+        self.vectors = {}
+
+    def transform(self, texts):
+        missing = list(dict.fromkeys(text for text in texts if text not in self.vectors))
+        if missing:
+            if not self.vectors:
+                self.extractor.fit(missing)
+            self.vectors.update(zip(missing, self.extractor.transform(missing)))
+        return np.vstack([self.vectors[text] for text in texts])
+
+
+class HybridFeatures:
+    """Use the same two feature blocks during training and later prediction."""
+
+    def __init__(self, lexical, semantic):
+        self.lexical, self.semantic = lexical, semantic
+
+    def transform(self, texts):
+        return sparse_hstack([self.lexical.transform(texts), self.semantic.transform(texts)], format="csr")
+
+
+def features(kind, train_text, val_text, pseudo_text, *, encoder=None, hazm=False, frozen=None):
+    if kind in {"semantic", "hybrid"}:
+        if not encoder:
+            raise ValueError("Transformer weights must be cached locally and --encoder supplied")
+        frozen = frozen if frozen is not None else FrozenFeatures(encoder, hazm)
+        if kind == "semantic":
+            return (frozen.extractor, frozen.transform(train_text), frozen.transform(val_text),
+                    frozen.transform(pseudo_text) if pseudo_text else None)
     vectorizer = TfidfVectorizer(analyzer="char", ngram_range=(2, 5),
                                  min_df=2, max_features=6000, sublinear_tf=True)
     extractor = Pipeline([("hazm", HazmText()), ("tfidf", vectorizer)]) if hazm else vectorizer
-    x = extractor.fit_transform(train_text)
-    return (extractor, x, extractor.transform(val_text),
-            extractor.transform(pseudo_text) if pseudo_text else None)
+    train = extractor.fit_transform(train_text)
+    validation = extractor.transform(val_text)
+    pseudo = extractor.transform(pseudo_text) if pseudo_text else None
+    if kind == "hybrid":
+        return (HybridFeatures(extractor, frozen.extractor),
+                sparse_hstack([train, frozen.transform(train_text)], format="csr"),
+                sparse_hstack([validation, frozen.transform(val_text)], format="csr"),
+                sparse_hstack([pseudo, frozen.transform(pseudo_text)], format="csr") if pseudo_text else None)
+    return extractor, train, validation, pseudo
 
 
 def fit_candidate(name, train_text, train_y, val_text, val_y, pseudo,
-                  *, encoder=None, seed=SEED, hazm=False, tune=True):
-    semantic = name.startswith("transformer")
+                  *, encoder=None, seed=SEED, hazm=False, tune=True, frozen=None):
+    kind = "hybrid" if name.startswith("hybrid") else "semantic" if name.startswith("transformer") else "lexical"
     augmented = name.endswith("_pseudo")
-    extractor, x, x_val, x_pseudo = features("semantic" if semantic else "lexical",
+    extractor, x, x_val, x_pseudo = features(kind,
                                             train_text, val_text,
                                             list(pseudo) if augmented else [], encoder=encoder,
-                                            hazm=hazm)
+                                            hazm=hazm, frozen=frozen)
     weights = None
     if augmented and pseudo:
-        x = np.vstack([x, x_pseudo]) if semantic else sparse_vstack([x, x_pseudo])
+        x = np.vstack([x, x_pseudo]) if kind == "semantic" else sparse_vstack([x, x_pseudo], format="csr")
         train_y = np.vstack([train_y, [row[0] for row in pseudo.values()]])
-        weights = np.array([1.0] * len(train_text) + [.25 * row[1] for row in pseudo.values()])
+        weights = np.array([1.0] * len(train_text) + [PSEUDO_WEIGHT * row.confidence for row in pseudo.values()])
     if name == "logistic_regression_binary":
         model = BinaryLogisticBaseline().fit(x, train_y)
     elif name.startswith("ridge") or name.startswith("transformer_ridge"):
@@ -231,49 +277,124 @@ def candidates(encoder=None, pseudo=False):
     if pseudo:
         names += ["ridge_pseudo", "deep_mlp_pseudo"]
     if encoder:
-        names += ["transformer_ridge", "transformer_mlp"]
+        names += ["transformer_ridge", "transformer_mlp", "hybrid_mlp"]
         if pseudo:
-            names += ["transformer_ridge_pseudo", "transformer_mlp_pseudo"]
+            names += ["transformer_ridge_pseudo", "transformer_mlp_pseudo", "hybrid_mlp_pseudo"]
     return names
 
 
+def predict_candidate(name, model, texts, frozen):
+    if name.startswith("transformer"):
+        return model["regressor"].predict(frozen.transform(texts))
+    return ResearchPredictor(model["features"], model["regressor"]).predict(texts)
+
+
+def paired_ablations(validation, held_out):
+    result = {}
+    for key, (baseline, variant) in ABLATIONS.items():
+        if baseline not in validation or variant not in validation:
+            continue
+        deltas = [round(v - b, 4) for b, v in zip(validation[baseline]["runs"], validation[variant]["runs"])]
+        metrics = ("accuracy", "precision_macro", "recall_macro", "f1_macro", "weighted_f1")
+        result[key] = {"baseline": baseline, "variant": variant,
+                       "validation_delta_mae_by_seed": deltas,
+                       "validation_mean_delta_mae": _mean_or_none(deltas),
+                       "held_out_delta_mae": round(held_out[variant]["mae"] - held_out[baseline]["mae"], 4),
+                       "held_out_classification_deltas": {
+                           metric: round(held_out[variant]["mean"][metric] - held_out[baseline]["mean"][metric], 4)
+                           for metric in metrics}}
+    return result
+
+
+def pilot_markdown(report):
+    counts = report["held_out_counts"]
+    lines = ["# آزمایش مقدماتی طرح پیشنهادی", "",
+             "این گزارش با داده‌های پرسش‌نامهٔ پایلوت تهیه شده است. افراد بخش آزمون در این اجرا "
+             "وارد آموزش یا اعتبارسنجی نشده‌اند، اما همین نمونه قبلاً در تحلیل کنارگذاری تک‌نفره "
+             "بررسی شده است. نتیجه، اعتبارسنجی مستقل یا نهایی نیست.", "",
+             f"- تقسیم اجرای آزمون: {counts['train']} نفر آموزش، {counts['validation']} نفر "
+             f"اعتبارسنجی، {counts['test']} نفر آزمون ثابت.",
+             f"- تکرارهای اعتبارسنجی: {report['seeds']}؛ شبه‌برچسب‌های آموزش: {report['pseudo_count']}.",
+             f"- انتخاب بر اساس MAE اعتبارسنجی: `{report['selected_by_validation']}`.",
+             "- معیار اصلی MAE است. شاخص‌های طبقه‌بندی با آستانهٔ اکتشافی ۰٫۵ محاسبه شده‌اند.",
+             "", "| مدل | MAE اعتبارسنجی (میانگین ± انحراف معیار) | MAE آزمون | صحت | Precision ماکرو | Recall ماکرو | F1 ماکرو | F1 وزنی |",
+             "|---|---:|---:|---:|---:|---:|---:|---:|"]
+    for name, test in report["held_out"].items():
+        val = report["validation"].get(name)
+        summary = f"{val['mean_mae']:.4f} ± {val['std_mae']:.4f}" if val else "—"
+        metrics = ("accuracy", "precision_macro", "recall_macro", "f1_macro", "weighted_f1")
+        stats = " | ".join(f"{test['mean'][metric]:.4f}" for metric in metrics)
+        lines.append(f"| `{name}` | {summary} | {test['mae']:.4f} | {stats} |")
+    lines.extend(["", "اختلاف MAE = نسخهٔ مورد مقایسه منهای مدل پایه؛ مقدار منفی یعنی خطای کمتر.", "",
+                  "| مقایسه | اختلاف میانگین MAE اعتبارسنجی | اختلاف MAE آزمون |",
+                  "|---|---:|---:|"])
+    for name, row in report["ablations"].items():
+        lines.append(f"| `{name}` | {row['validation_mean_delta_mae']:+.4f} | {row['held_out_delta_mae']:+.4f} |")
+    lines.extend(["", "معیارها و ماتریس اغتشاشِ هر عامل در `pilot_benchmark.json` آمده‌اند.", ""])
+    return "\n".join(lines)
+
+
 def run(labeled, output, *, pseudo_path=None, encoder=None, seeds=5, final=False,
-        deploy=False, hazm=False, tune=True, allow_small=False, allow_extra_origins=False):
+        deploy=False, hazm=False, tune=True, allow_small=False, allow_extra_origins=False,
+        benchmark_pilot=False):
+    if seeds < 1:
+        raise ValueError("At least one seed is required")
+    if final and (allow_small or benchmark_pilot):
+        raise ValueError("The pilot cannot generate or deploy a final model")
     if deploy and not final:
         raise ValueError("Deployment requires a frozen final study (--final)")
+    if benchmark_pilot and (allow_small or not encoder or not pseudo_path):
+        raise ValueError("The pilot benchmark requires a local encoder and a pseudo-label CSV")
     groups, metadata = read_participants(labeled, with_meta=True,
                                          allow_extra_origins=allow_extra_origins)
     questionnaire_id = metadata["questionnaire_ids"][0]
     pool = groups["train"] + groups["validation"]
     min_pool, min_test = 40, 5
-    if not allow_small and (len(pool) < min_pool or len(groups["test_reserved"]) < min_test):
+    if not (allow_small or benchmark_pilot) and (len(pool) < min_pool or len(groups["test_reserved"]) < min_test):
         raise ValueError("At least 40 training/validation users and 5 reserved test users required; "
                          "use --pilot to dry-run the pipeline before data collection closes. "
                          "A 30-person sample cannot run --final: the frozen split needs 40 in "
                          "train/validation plus 5 held out, which only 45+ participants satisfy. "
-                         "With n=30, report the exploratory leave-one-out results instead.")
+                         "With n=30, use --benchmark-pilot for a separate exploratory comparison.")
     if allow_small and (len(pool) < 2 or not groups["test_reserved"]):
         raise ValueError("Pilot mode still needs at least two training users and one reserved test user")
+    if benchmark_pilot and (len(pool) < 10 or len(groups["test_reserved"]) < min_test):
+        raise ValueError("The pilot benchmark requires at least 10 development and 5 held-out participants")
+    if any(row.origin == "pseudo" for group in groups.values() for row in group):
+        raise ValueError("Pseudo labels are only accepted through the separate training-only input")
     all_texts = {row.text for group in groups.values() for row in group}
-    pseudo = read_rows(pseudo_path, pseudo=True) if pseudo_path else {}
-    pseudo = {text: row for text, row in pseudo.items() if normalize(text) not in all_texts}
+    pseudo, pseudo_audit = load_labeled(pseudo_path, kind="pseudo") if pseudo_path else ({}, None)
+    pseudo = {text: row for text, row in pseudo.items() if text not in all_texts}
+    if benchmark_pilot and not pseudo:
+        raise ValueError("No nonoverlapping pseudo labels passed the confidence filter")
+    if final and not (encoder and pseudo):
+        raise ValueError("The final study requires a local Transformer and eligible pseudo labels")
     names = candidates(encoder, bool(pseudo))
     if allow_small:
         # Tiny pilot runs keep to the fast learners; neural and Transformer paths
         # are validated on the real study once enough participants exist.
         names = [name for name in names if "mlp" not in name and not name.startswith("transformer")]
+    frozen = FrozenFeatures(encoder, hazm) if encoder and not allow_small else None
     outcomes = {name: [] for name in names}
     secondary = {name: {"pearson": [], "f1_macro": [], "accuracy": []} for name in names}
     for seed in range(seeds):
         train_rows, val_rows = train_test_split(pool, test_size=.18, random_state=seed)
+        if not allow_small:
+            train_rows, stop_rows = train_test_split(train_rows, test_size=.2, random_state=seed)
+        else:
+            stop_rows = val_rows
         train_text = [row.text for row in train_rows]
         train_y = np.array([row.scores for row in train_rows])
         val_text = [row.text for row in val_rows]
         val_y = np.array([row.scores for row in val_rows])
+        stop_text = [row.text for row in stop_rows]
+        stop_y = np.array([row.scores for row in stop_rows])
         for name in names:
-            _, metrics = fit_candidate(name, train_text, train_y, val_text, val_y,
-                                       pseudo, encoder=encoder, seed=seed,
-                                       hazm=hazm, tune=tune)
+            model, metrics = fit_candidate(name, train_text, train_y, stop_text, stop_y,
+                                           pseudo, encoder=encoder, seed=seed,
+                                           hazm=hazm, tune=tune, frozen=frozen)
+            if not allow_small:
+                metrics = metric_report(val_y, predict_candidate(name, model, val_text, frozen))
             outcomes[name].append(metrics["mae"])
             for key in secondary[name]:
                 secondary[name][key].append(metrics["mean"][key])
@@ -284,19 +405,26 @@ def run(labeled, output, *, pseudo_path=None, encoder=None, seeds=5, final=False
                          for key in secondary[name]}}
                for name, values in outcomes.items()}
     selected = min(summary, key=lambda name: summary[name]["mean_mae"])
+    dev_texts = [row.text for row in pool]
     report = {"questionnaire_id": questionnaire_id,
-              "mode": "pilot" if allow_small else "development",
+              "mode": "final" if final else "pilot_benchmark" if benchmark_pilot else "pilot" if allow_small else "development",
               "sample_counts": {name: len(values) for name, values in groups.items()},
               "label_origins": split_summary(groups),
               "pseudo_count": len(pseudo), "encoder": encoder,
+              "pseudo_policy": {"min_confidence": DEFAULT_MIN_CONFIDENCE,
+                                "weight_multiplier": PSEUDO_WEIGHT,
+                                "excluded_exact_overlap": pseudo_audit["accepted"] - len(pseudo) if pseudo_audit else 0,
+                                "load_audit": pseudo_audit},
               "hazm_preprocessing": hazm, "neural_hyperparameter_search": tune,
               "seeds": seeds, "validation": summary, "selected_by_validation": selected,
+              "validation_protocol": ("separate_fit_early_stop_score" if not allow_small else "fit_and_score"),
               "binary_threshold": .5,
               "descriptive": {
-                  "text_length_min": min(len(text) for text in all_texts),
-                  "text_length_median": statistics.median(len(text) for text in all_texts),
-                  "text_length_max": max(len(text) for text in all_texts),
-                  "trait_mean": {key: round(float(np.mean([row.scores[i] for group in groups.values() for row in group])), 4)
+                  "scope": "development",
+                  "text_length_min": min(map(len, dev_texts)),
+                  "text_length_median": statistics.median(map(len, dev_texts)),
+                  "text_length_max": max(map(len, dev_texts)),
+                  "trait_mean": {key: round(float(np.mean([row.scores[i] for row in pool])), 4)
                                  for i, key in enumerate(TRAITS)},
               },
               "note": "MAE and correlation (Pearson/Spearman) are the primary metrics; "
@@ -304,6 +432,32 @@ def run(labeled, output, *, pseudo_path=None, encoder=None, seeds=5, final=False
               }
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
+    if benchmark_pilot or final:
+        fit_rows, val_rows = train_test_split(pool, test_size=.18, random_state=SEED)
+        fit_text = [row.text for row in fit_rows]
+        fit_y = np.array([row.scores for row in fit_rows])
+        val_text = [row.text for row in val_rows]
+        val_y = np.array([row.scores for row in val_rows])
+        test_rows = groups["test_reserved"]
+        test_text = [row.text for row in test_rows]
+        test_y = np.array([row.scores for row in test_rows])
+        held_out = {"constant_mean_baseline": metric_report(test_y, np.broadcast_to(fit_y.mean(axis=0), test_y.shape))}
+        selected_model, selected_predictions = None, None
+        for name in names:
+            model, _ = fit_candidate(name, fit_text, fit_y, val_text, val_y, pseudo,
+                                     encoder=encoder, seed=SEED, hazm=hazm, tune=tune, frozen=frozen)
+            predicted = np.clip(predict_candidate(name, model, test_text, frozen), 0, 1)
+            held_out[name] = metric_report(test_y, predicted)
+            if name == selected:
+                selected_model, selected_predictions = model, predicted
+        report.update({"held_out": held_out, "held_out_seed": SEED,
+                       "held_out_counts": {"train": len(fit_rows), "validation": len(val_rows), "test": len(test_rows)},
+                       "holdout_status": "internal_pilot_not_independent" if benchmark_pilot else "reserved_split",
+                       "ablations": paired_ablations(summary, held_out)})
+    if benchmark_pilot:
+        (output / "pilot_benchmark.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+        (output / "pilot_benchmark.md").write_text(pilot_markdown(report), encoding="utf-8")
+        return report
     try:
         import matplotlib
         matplotlib.use("Agg")
@@ -311,7 +465,7 @@ def run(labeled, output, *, pseudo_path=None, encoder=None, seeds=5, final=False
         figure, axis = plt.subplots(figsize=(10, 4))
         axis.bar(list(summary), [summary[key]["mean_mae"] for key in summary],
                  yerr=[summary[key]["std_mae"] for key in summary], capsize=3)
-        axis.set_ylabel("Validation MAE: five-seed mean ± standard deviation")
+        axis.set_ylabel(f"Validation MAE: {seeds} split(s), mean ± standard deviation")
         axis.tick_params(axis="x", rotation=25)
         figure.tight_layout()
         figure.savefig(output / "development_model_mae.png", dpi=160)
@@ -319,19 +473,9 @@ def run(labeled, output, *, pseudo_path=None, encoder=None, seeds=5, final=False
     except ImportError:
         report["plot_warning"] = "Install matplotlib for research plots."
     if final:
-        # An inner split supplies early stopping for the neural model.
-        fit_rows, val_rows = train_test_split(pool, test_size=.15, random_state=SEED)
-        if allow_small and len(val_rows) < 1:
-            val_rows = fit_rows[:1]
-        model, _ = fit_candidate(selected,
-                                 [row.text for row in fit_rows], np.array([row.scores for row in fit_rows]),
-                                 [row.text for row in val_rows], np.array([row.scores for row in val_rows]),
-                                 pseudo, encoder=encoder, hazm=hazm, tune=tune)
-        test_text = [row.text for row in groups["test_reserved"]]
-        test_y = np.array([row.scores for row in groups["test_reserved"]])
-        predictor = ResearchPredictor(model["features"], model["regressor"])
-        predicted = predictor.predict(test_text)
-        report["final_test"] = metric_report(test_y, predicted)
+        predictor = ResearchPredictor(selected_model["features"], selected_model["regressor"])
+        predicted = selected_predictions
+        report["final_test"] = held_out[selected]
         report["largest_errors"] = [{"sample_index": i, "mean_absolute_error": round(float(error), 4)}
                                     for i, error in sorted(enumerate(np.abs(predicted-test_y).mean(axis=1)),
                                                            key=lambda pair: pair[1], reverse=True)[:10]]
@@ -383,25 +527,33 @@ def main():
     parser.add_argument("--hazm", action="store_true", help="Normalize and tokenize with Hazm")
     parser.add_argument("--quick", action="store_true", help="Skip neural hyperparameter comparison")
     parser.add_argument("--seeds", type=int, default=5)
-    parser.add_argument("--final", action="store_true", help="Use the fixed test set once after collection is closed")
-    parser.add_argument("--pilot", action="store_true",
-                        help="Small-N dry run for the end-to-end pipeline; never report as a final result")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--final", action="store_true", help="Use the fixed test set once after collection is closed")
+    mode.add_argument("--pilot", action="store_true", help="Quick lexical validation dry run")
+    mode.add_argument("--benchmark-pilot", action="store_true",
+                      help="Run all candidates and paired ablations on an internal pilot holdout")
     parser.add_argument("--deploy", action="store_true", help="Deploy the selected final model to the local UI")
     parser.add_argument("--allow-extra-origins", action="store_true",
                         help="Permit mixing questionnaire versions or label origins in one study")
-    parser.add_argument("--output", type=Path, default=ROOT / "models/research")
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     if args.seeds < 1:
         parser.error("--seeds must be positive")
-    if args.deploy and args.pilot:
-        parser.error("--deploy requires a real final study; --pilot cannot deploy")
-    report = run(args.labeled, args.output, pseudo_path=args.pseudo,
+    if args.deploy and not args.final:
+        parser.error("--deploy requires --final")
+    if args.benchmark_pilot and not (args.encoder and args.pseudo):
+        parser.error("--benchmark-pilot requires --encoder and --pseudo")
+    output = args.output or (PILOT_OUTPUT if args.benchmark_pilot else ROOT / "models/research")
+    report = run(args.labeled, output, pseudo_path=args.pseudo,
                  encoder=args.encoder, seeds=args.seeds, final=args.final,
                  deploy=args.deploy, hazm=args.hazm, tune=not args.quick,
-                 allow_small=args.pilot, allow_extra_origins=args.allow_extra_origins)
+                 allow_small=args.pilot, allow_extra_origins=args.allow_extra_origins,
+                 benchmark_pilot=args.benchmark_pilot)
     print(json.dumps({"selected": report["selected_by_validation"],
-                      "output": str(args.output), "final": args.final}, ensure_ascii=False))
+                      "output": str(output), "mode": report["mode"]}, ensure_ascii=False))
 
 
 if __name__ == "__main__":
+    from personality_llm.training.research_experiments import main
+
     main()

@@ -10,6 +10,7 @@ baseline; the model is flagged as better only if it actually beats that baseline
 """
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -18,7 +19,7 @@ import numpy as np
 from sklearn.linear_model import Ridge
 from sklearn.pipeline import Pipeline
 
-from personality_llm.evaluation.metrics import evaluate, leave_one_out_predictions
+from personality_llm.evaluation.metrics import evaluate, leave_one_out_baseline
 from personality_llm.schema import PARSBERT_BASE_DIR, PARSBERT_DIR
 from personality_llm.training.labels import read_participants, read_rows
 from personality_llm.training.transformer_features import TransformerFeatures
@@ -65,12 +66,11 @@ def build(labeled, pseudo_path, encoder, output, alpha=DEFAULT_ALPHA):
             extra_vectors = embed(list(pseudo), encoder)
             extra_targets = np.array([row[0] for row in pseudo.values()], float)
             extra_weights = np.array([PSEUDO_WEIGHT * row[1] for row in pseudo.values()], float)
-    baseline = leave_one_out_predictions(targets)
     report = {"task": "parsbert_embeddings_ridge", "participants": len(rows),
               "encoder": "HooshvareLab/bert-base-parsbert-uncased (frozen)",
               "fine_tuning": f"full fine-tuning skipped: {len(rows)} samples would only be memorised",
               "alpha": alpha, "pseudo_rows_available": pseudo_count,
-              "constant_baseline_loo": evaluate(targets, baseline)["mean"], "variants": {}}
+              "constant_baseline_loo": leave_one_out_baseline(targets)["mean"], "variants": {}}
     for alpha_value in ALPHA_GRID:
         loo = leave_one_out(vectors, targets, alpha_value)
         report["variants"][f"alpha_{alpha_value:g}"] = evaluate(targets, loo)["mean"]
@@ -90,8 +90,10 @@ def build(labeled, pseudo_path, encoder, output, alpha=DEFAULT_ALPHA):
     output.mkdir(parents=True, exist_ok=True)
     joblib.dump(model, output / "bigfive.joblib")
     loo_rows = {row.participant_id: list(map(float, values)) for row, values in zip(rows, chosen)}
-    (output / "loo_predictions.json").write_text(json.dumps(loo_rows, ensure_ascii=False, indent=2),
-                                                 encoding="utf-8")
+    saved = {"labeled_sha256": hashlib.sha256(Path(labeled).read_bytes()).hexdigest(),
+             "predictions": loo_rows}
+    (output / "loo_predictions.json").write_text(json.dumps(saved, ensure_ascii=False, indent=2),
+                                                  encoding="utf-8")
     (output / "metrics.json").write_text(json.dumps(report, ensure_ascii=False, indent=2),
                                          encoding="utf-8")
     return report

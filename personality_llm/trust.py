@@ -362,9 +362,9 @@ def _method_info(key, model_dir, comparison, calibrated, dataset_calibrated):
         reasons.append(f"مهارت نسبت به حدس میانگین ثابت: {round(skill, 2)} (≤ ۰، یعنی بهتر از حدس میانگین نیست).")
     if skill_ci is not None:
         reasons.append(f"بازهٔ اطمینان ۹۵٪ مهارت: [{round(skill_ci[0], 3)}, {round(skill_ci[1], 3)}]"
-                       + ("؛ کل بازه بالای صفر است، پس برتری از خطای نمونه‌گیری نیست."
+                       + ("؛ کل بازه بالای صفر است. نتیجه به همین نمونه محدود است."
                           if skill_ci[0] > 0 else
-                          "؛ کل بازه زیر صفر است، پس این روش در عمل بدتر از حدس میانگین است."
+                          "؛ کل بازه زیر صفر است. نتیجه به همین نمونه محدود است."
                           if skill_ci[1] < 0 else
                           "؛ بازه صفر را در بر می‌گیرد، پس برتری اثبات نشده است."))
         if name.endswith("_calibrated"):

@@ -12,6 +12,7 @@ import csv
 import json
 import re
 import zipfile
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -61,6 +62,16 @@ def read_xlsx(path):
     return rows
 
 
+def parse_option(text):
+    try:
+        value = Decimal(text)
+    except InvalidOperation as exc:
+        raise ValueError("Invalid questionnaire option") from exc
+    if value not in (1, 2, 3, 4, 5):
+        raise ValueError("Questionnaire option must be an integer from 1 through 5")
+    return int(value)
+
+
 def convert(source, output, *, write=True):
     rows = read_xlsx(source)
     if not rows:
@@ -81,24 +92,28 @@ def convert(source, output, *, write=True):
         index = position[name]
         return row[index].strip() if index < len(row) else ""
 
-    kept, skipped, mismatches, seen = [], {"incomplete": 0, "duplicate": 0}, 0, set()
+    kept, skipped, mismatches, seen = [], {"incomplete": 0, "duplicate": 0, "wrong_version": 0}, 0, set()
     versions = set()
     for row in rows[1:]:
         participant = cell(row, "participant_id")
         if not participant:
             continue
+        version = cell(row, "questionnaire_id")
+        versions.add(version)
+        if version != questionnaire["id"]:
+            skipped["wrong_version"] += 1
+            continue
         if participant in seen:
             skipped["duplicate"] += 1
             continue
         try:
-            answers = {item_id: int(float(cell(row, column)))
+            answers = {item_id: parse_option(cell(row, column))
                        for item_id, column in zip(item_ids, answer_columns)}
             scores = score_answers(answers, questionnaire)
         except (ValueError, SurveyError):
             skipped["incomplete"] += 1
             continue
         seen.add(participant)
-        versions.add(cell(row, "questionnaire_id"))
         stored = [cell(row, trait) for trait in TRAITS]
         try:
             if any(abs(float(value) - scores[trait]) > TOLERANCE

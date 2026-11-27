@@ -42,8 +42,8 @@ def main():
     predictions, status = compare_methods.dataset_predictions(
         rows, model_path=args.model, cache_path=args.cache, offline=args.offline)
     rows = [row for row in rows if row.participant_id in predictions]
-    if len(rows) < 3:
-        raise SystemExit("برای کالیبراسیون دست‌کم سه نمونه لازم است؛ کش/مدل دیتاست را بررسی کنید.")
+    if len(rows) < 4:
+        parser.error("برای ارزیابی کالیبراسیون دست‌کم چهار نمونه لازم است؛ کش/مدل دیتاست را بررسی کنید.")
     raw = np.array([predictions[row.participant_id] for row in rows], float)
     truth = np.array([row.scores for row in rows], float)
     params = fit(raw, truth, args.shrinkage)

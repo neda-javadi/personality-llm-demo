@@ -53,6 +53,15 @@ class SpeechTests(unittest.TestCase):
                 speech.synthesize("سلام", {**VOICE, "GAPGPT_BASE_URL": "https://not-gap.example/v1"})
         fetch.assert_not_called()
 
+    def test_audio_uses_the_configured_gapgpt_domain(self):
+        for host in ("api.gapgpt.ir", "api.gapgpt.app"):
+            with self.subTest(host=host), patch.object(speech, "urlopen") as fetch:
+                config = {**VOICE, "GAPGPT_BASE_URL": f"https://{host}/v1/"}
+                fetch.return_value.__enter__.return_value.read.return_value = b"RIFF\0\0\0\0WAVE"
+                self.assertTrue(speech.configured(config))
+                speech.synthesize("سلام", config)
+                self.assertEqual(fetch.call_args.args[0].full_url, f"https://{host}/v1/audio/speech")
+
 
 class ModelTrialTests(unittest.TestCase):
     def test_trial_reports_both_expected_and_unexpected_behavior(self):

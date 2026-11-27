@@ -16,7 +16,7 @@ import numpy as np
 
 from personality_llm.schema import TRAITS
 from personality_llm.survey.store import inventory
-from personality_llm.training.import_survey_export import read_xlsx
+from personality_llm.training.import_survey_export import parse_option, read_xlsx
 
 MIN_RELIABLE_N = 100
 OMEGA_ITERATIONS = 200
@@ -75,66 +75,74 @@ def mcdonald_omega(matrix):
     return round(common / (common + unique), 4)
 
 
-def _alpha_interval(matrix, samples=BOOTSTRAP_SAMPLES, seed=BOOTSTRAP_SEED):
-    """Percentile bootstrap CI for alpha that resamples respondents, not items."""
-    matrix = np.asarray(matrix, float)
-    point = cronbach_alpha(matrix)
-    if point is None or matrix.shape[0] < 3:
+def _alpha_draws(matrix, indices):
+    if cronbach_alpha(matrix) is None:
+        return np.full(len(indices), np.nan)
+    draws = matrix[indices]
+    total = draws.sum(axis=-1).var(axis=-1, ddof=1)
+    items = draws.var(axis=1, ddof=1).sum(axis=-1)
+    ratio = np.divide(items, total, out=np.full_like(total, np.nan), where=total > 0)
+    count = matrix.shape[1]
+    return count / (count - 1) * (1 - ratio)
+
+
+def _interval(values):
+    finite = values[np.isfinite(values)]
+    if not len(finite) or len(finite) * 2 < len(values):
         return None
-    rng = np.random.default_rng(seed)
-    count = matrix.shape[0]
-    values = []
-    for _ in range(samples):
-        drawn = matrix[rng.integers(0, count, count)]
-        value = cronbach_alpha(drawn)
-        if value is not None:
-            values.append(value)
-    if len(values) < samples // 2:
-        return None
-    lower, upper = np.percentile(values, [2.5, 97.5])
+    lower, upper = np.percentile(finite, [2.5, 97.5])
     return [round(float(lower), 4), round(float(upper), 4)]
 
 
 def reliability(rows, items):
     matrices = keyed_matrix(rows, items)
+    count = len(rows)
+    rng = np.random.default_rng(BOOTSTRAP_SEED)
+    indices = rng.integers(0, count, (BOOTSTRAP_SAMPLES, count)) if count >= 3 else None
+    draws = {trait: _alpha_draws(matrix, indices) for trait, matrix in matrices.items()} if indices is not None else {}
     per_trait = {trait: {"items": int(matrix.shape[1]), "alpha": cronbach_alpha(matrix),
                          "omega": mcdonald_omega(matrix),
-                         "alpha_ci": _alpha_interval(matrix)}
+                         "alpha_ci": _interval(draws[trait]) if trait in draws else None}
                  for trait, matrix in matrices.items()}
     mean = {}
     for key in ("alpha", "omega"):
         values = [entry[key] for entry in per_trait.values() if entry[key] is not None]
         mean[key] = round(sum(values) / len(values), 4) if values else None
     report = {"n": len(rows), "mean": mean, "per_trait": per_trait}
-    intervals = [entry["alpha_ci"] for entry in per_trait.values() if entry["alpha_ci"]]
-    report["mean"]["alpha_ci"] = (
-        [round(float(np.mean([low for low, _ in intervals])), 4),
-         round(float(np.mean([high for _, high in intervals])), 4)] if intervals else None)
+    defined = [draws[trait] for trait, entry in per_trait.items()
+               if trait in draws and entry["alpha"] is not None]
+    report["mean"]["alpha_ci"] = _interval(np.mean(defined, axis=0)) if defined else None
     if len(rows) < MIN_RELIABLE_N:
         report["warning"] = (f"n={len(rows)} کمتر از {MIN_RELIABLE_N} است؛ آلفا و امگا ناپایدارند و فقط "
                              "اکتشافی‌اند. پهنای بازهٔ اطمینان کنار هر آلفا همین ناپایداری را نشان می‌دهد.")
     return report
 
 
-def answers_from_export(path, questionnaire=None):
+def answers_from_export(path, questionnaire=None, *, participant_ids=None):
     questionnaire = questionnaire or inventory()
     sheet = read_xlsx(path)
     if not sheet:
         raise ValueError("فایل خروجی خالی است.")
     header = sheet[0]
     columns = {item["id"]: "Q%03d" % int(item["id"]) for item in questionnaire["items"]}
-    if any(column not in header for column in columns.values()):
-        raise ValueError("ستون‌های پاسخ گویه‌ها (Q001..Q050) کامل نیست.")
-    position = {name: header.index(name) for name in columns.values()}
-    rows = []
+    required = {*columns.values(), "participant_id", "questionnaire_id"}
+    if not required.issubset(header):
+        raise ValueError("ستون‌های پاسخ گویه‌ها یا شناسه‌های پرسش‌نامه کامل نیست.")
+    position = {name: header.index(name) for name in required}
+    rows, seen = [], set()
     for row in sheet[1:]:
         try:
-            answers = {str(item_id): int(float(row[position[column]]))
+            participant = row[position["participant_id"]].strip()
+            if (not participant or participant in seen or
+                    row[position["questionnaire_id"]].strip() != questionnaire["id"] or
+                    (participant_ids is not None and participant not in participant_ids)):
+                continue
+            answers = {str(item_id): parse_option(row[position[column]])
                        for item_id, column in columns.items()}
         except (ValueError, IndexError):
             continue
-        if all(value in range(1, 6) for value in answers.values()):
-            rows.append(answers)
+        seen.add(participant)
+        rows.append(answers)
     return rows
 
 

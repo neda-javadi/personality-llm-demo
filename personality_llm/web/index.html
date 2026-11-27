@@ -6,63 +6,53 @@
 <title>آزمایشگاه تحلیل شخصیت فارسی</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Estedad:wght@300;400;500;600;700;800;900&family=Vazirmatn:wght@300;400;500;600;700;800&family=Lalezar&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400..800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --radius:18px;
-    --font: 'Estedad', 'Vazirmatn', Tahoma, 'Segoe UI', Arial, sans-serif;
-    --font-display: 'Estedad', 'Vazirmatn', Tahoma, sans-serif;
-    --font-calli: 'Estedad', 'Vazirmatn', Tahoma, serif;
-    --c1:#e05a90; --c2:#9b87f5; --c3:#2fc4b2; --c4:#f2b04b; --c5:#4fa8f0;
+    --radius:12px;
+    --font:'Vazirmatn', Tahoma, 'Segoe UI', Arial, sans-serif;
+    --font-display:var(--font);
+    --font-calli:var(--font);
+    --c1:#277973; --c2:#4c7195; --c3:#409069; --c4:#a47b42; --c5:#9b687d;
   }
-  [dir="ltr"]{
-    --font: 'Poppins', 'Estedad', 'Vazirmatn', 'Segoe UI', Arial, sans-serif;
-    --font-display: 'Poppins', 'Vazirmatn', 'Segoe UI', sans-serif;
-    --font-calli: 'Poppins', 'Vazirmatn', 'Segoe UI', sans-serif;
-  }
+  [dir="ltr"]{ --font:'Segoe UI', 'Vazirmatn', Arial, sans-serif; }
   :root, :root[data-theme="dark"]{
-    --bg:#120b14;
-    --surface:rgba(38,24,36,.62);
-    --surface-solid:#22161f;
-    --surface-2:rgba(255,255,255,.045);
-    --border:rgba(255,255,255,.09);
-    --border-strong:rgba(255,255,255,.16);
-    --text:#f6eef3;
-    --muted:#b49aab;
-    --accent:#e8639a;
-    --accent-strong:#ff8fba;
-    --accent-2:#9b87f5;
-    --on-accent:#1c0a13;
-    --danger:#ff837a;
+    color-scheme:dark;
+    --bg:#171f21;
+    --surface:#202a2d;
+    --surface-solid:#202a2d;
+    --surface-2:#263337;
+    --border:#39464a;
+    --border-strong:#57656a;
+    --text:#e8eeed;
+    --muted:#b0bfc1;
+    --accent:#8ac7bc;
+    --accent-strong:#a5dcd3;
+    --accent-2:#8eafd0;
+    --on-accent:#162321;
+    --danger:#ffaaa1;
     --danger-bg:rgba(255,100,90,.1);
     --danger-border:rgba(255,100,90,.28);
-    --shadow:0 18px 50px -18px rgba(0,0,0,.65);
-    --orb1:rgba(232,99,154,.34);
-    --orb2:rgba(155,135,245,.26);
-    --orb3:rgba(47,196,178,.14);
-    --grid-line:rgba(255,255,255,.045);
+    --shadow:0 4px 18px rgba(0,0,0,.16);
   }
   :root[data-theme="light"]{
-    --bg:#fbf6fa;
-    --surface:rgba(255,255,255,.78);
+    color-scheme:light;
+    --bg:#f4f5f2;
+    --surface:#ffffff;
     --surface-solid:#ffffff;
-    --surface-2:rgba(199,58,114,.05);
-    --border:rgba(120,60,95,.13);
-    --border-strong:rgba(120,60,95,.24);
-    --text:#2a1620;
-    --muted:#7d5f70;
-    --accent:#c73a72;
-    --accent-strong:#a92e5e;
-    --accent-2:#7a63e0;
+    --surface-2:#f2f5f3;
+    --border:#d7dfdb;
+    --border-strong:#aebeb8;
+    --text:#20302f;
+    --muted:#50625f;
+    --accent:#236a60;
+    --accent-strong:#19574e;
+    --accent-2:#446c93;
     --on-accent:#ffffff;
-    --danger:#c6483f;
+    --danger:#9e3430;
     --danger-bg:#fdeeec;
     --danger-border:#f2c9c5;
-    --shadow:0 18px 44px -20px rgba(150,60,110,.28);
-    --orb1:rgba(231,120,170,.38);
-    --orb2:rgba(150,130,240,.28);
-    --orb3:rgba(60,200,180,.18);
-    --grid-line:rgba(120,60,95,.06);
+    --shadow:0 4px 18px rgba(40,57,53,.065);
   }
   *{ box-sizing:border-box; }
   html{ scroll-behavior:smooth; }
@@ -72,117 +62,51 @@
     font:16px/1.9 var(--font);
     transition:background-color 250ms ease, color 250ms ease;
   }
-  body::before{
-    content:''; position:fixed; inset:0; z-index:-2; pointer-events:none;
-    background:
-      radial-gradient(620px 420px at 90% -5%, var(--orb1), transparent 70%),
-      radial-gradient(560px 480px at 5% 20%, var(--orb2), transparent 70%),
-      radial-gradient(700px 420px at 60% 110%, var(--orb3), transparent 70%);
-    animation:drift 22s ease-in-out infinite alternate;
-  }
-  body::after{
-    content:''; position:fixed; inset:0; z-index:-1; pointer-events:none;
-    background-image:
-      linear-gradient(var(--grid-line) 1px, transparent 1px),
-      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-    background-size:46px 46px;
-    mask-image:radial-gradient(ellipse at 50% 0%, #000 0%, transparent 75%);
-    -webkit-mask-image:radial-gradient(ellipse at 50% 0%, #000 0%, transparent 75%);
-  }
-  @keyframes drift{ from{ transform:translate3d(0,0,0) scale(1); } to{ transform:translate3d(-2%,2%,0) scale(1.06); } }
   :focus-visible{ outline:2px solid var(--accent-strong); outline-offset:3px; }
 
-  main{ max-width:1120px; margin:0 auto; padding:34px 24px 72px; }
+  main{ max-width:1200px; margin:0 auto; padding:22px clamp(14px, 3.5vw, 40px) 56px; }
   .print-only{ display:none; }
 
   /* ---- top bar ---- */
-  .topbar{ display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:46px; }
-  .brand{ display:flex; align-items:center; gap:12px; font-size:.92rem; color:var(--muted); }
-  .brand-dot{
-    width:38px; height:38px; border-radius:12px; display:grid; place-items:center; font-size:1.2rem;
-    background:linear-gradient(135deg, var(--accent), var(--accent-2));
-    box-shadow:0 8px 22px -8px var(--accent);
-  }
-  .brand b{ color:var(--text); font-family:var(--font-display); font-weight:400; font-size:1.15rem; letter-spacing:.3px; }
-  [dir="ltr"] .brand b{ font-weight:600; }
+  .topbar{ display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:30px; padding-bottom:14px; border-bottom:1px solid var(--border); }
+  .brand{ display:grid; line-height:1.55; font-size:.78rem; color:var(--muted); }
+  .brand b{ color:var(--text); font-weight:700; font-size:1.08rem; }
 
   .toolbar{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   .tbtn{
     font:inherit; font-size:.82rem; font-weight:500; cursor:pointer; color:var(--text);
-    background:var(--surface); border:1px solid var(--border); border-radius:999px; padding:6px 14px;
-    display:inline-flex; align-items:center; gap:6px; line-height:1.6;
-    backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+    background:var(--surface); border:1px solid var(--border-strong); border-radius:7px; padding:7px 11px;
+    display:inline-flex; align-items:center; gap:6px; line-height:1.6; min-height:36px;
     transition:border-color 150ms ease, background 150ms ease;
   }
   .tbtn:hover{ border-color:var(--accent); }
-  .tbtn[aria-pressed="true"]{ background:linear-gradient(120deg, var(--accent), var(--accent-2)); color:#fff; border-color:transparent; }
+  .tbtn[aria-pressed="true"]{ background:var(--surface-2); color:var(--accent-strong); border-color:var(--accent); }
+  #liteBtn::before{ content:''; width:.55rem; height:.55rem; border:1px solid currentColor; border-radius:50%; }
+  #liteBtn[aria-pressed="true"]::before{ background:currentColor; }
   .theme-toggle{
     display:inline-flex; align-items:center; gap:4px;
-    background:var(--surface); border:1px solid var(--border); border-radius:999px; padding:4px;
-    backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+    background:var(--surface); border:1px solid var(--border-strong); border-radius:7px; padding:2px;
   }
   .theme-toggle button{
     all:unset; display:flex; align-items:center; justify-content:center;
-    width:30px; height:30px; border-radius:999px; cursor:pointer; color:var(--muted);
+    width:30px; height:30px; border-radius:5px; cursor:pointer; color:var(--muted);
     transition:background 150ms ease, color 150ms ease;
   }
-  .theme-toggle button[aria-pressed="true"]{ background:linear-gradient(135deg, var(--accent), var(--accent-2)); color:#fff; }
+  .theme-toggle button[aria-pressed="true"]{ background:var(--accent); color:var(--on-accent); }
   .theme-toggle svg{ width:16px; height:16px; }
 
-  /* ---- hero ---- */
-  header{ position:relative; margin-bottom:46px; padding-inline-end:230px; animation:rise .8s cubic-bezier(.16,1,.3,1) both; }
-  header .mark{ position:absolute; inset-inline-end:0; top:-14px; width:200px; height:200px; filter:drop-shadow(0 10px 28px var(--orb1)); }
-  .mark .spin{ transform-origin:100px 100px; animation:spin 60s linear infinite; }
-  .mark .spin-rev{ transform-origin:100px 100px; animation:spin 40s linear infinite reverse; }
-  @keyframes spin{ to{ transform:rotate(360deg); } }
-  .floaty{ position:absolute; font-size:1.7rem; animation:float 5s ease-in-out infinite; filter:drop-shadow(0 6px 10px rgba(0,0,0,.25)); user-select:none; }
-  .floaty.f1{ inset-inline-end:176px; top:-12px; }
-  .floaty.f2{ inset-inline-end:2px; top:178px; animation-delay:-1.6s; }
-  .floaty.f3{ inset-inline-end:200px; top:128px; animation-delay:-3.2s; font-size:1.3rem; }
-  @keyframes float{ 0%,100%{ transform:translateY(0) rotate(-4deg); } 50%{ transform:translateY(-10px) rotate(5deg); } }
-  .eyebrow-free{
-    display:inline-block; font-family:var(--font-calli); font-size:1.15rem; margin:0 0 6px;
-    color:var(--accent-strong); font-weight:700;
-  }
-  h1{
-    font-family:var(--font-display); font-weight:400;
-    font-size:3.1rem; line-height:1.35; margin:0 0 16px; letter-spacing:.2px;
-    background:linear-gradient(100deg, var(--text) 10%, var(--accent-strong) 55%, var(--accent-2) 100%);
-    -webkit-background-clip:text; background-clip:text; color:transparent;
-  }
-  [dir="ltr"] h1{ font-weight:700; font-size:2.6rem; letter-spacing:-.5px; }
-  header > p{ margin:0 0 10px; max-width:60ch; color:var(--muted); font-size:1.04rem; }
-  header a{ color:var(--accent-strong); text-decoration:none; border-bottom:1px dashed var(--accent); padding-bottom:1px; }
-  header a:hover{ border-bottom-style:solid; }
-  .chips{ display:flex; flex-wrap:wrap; gap:9px; margin:20px 0 14px; }
-  .chip{
-    display:inline-flex; align-items:center; gap:7px; font-size:.84rem; font-weight:500;
-    padding:6px 14px; border-radius:999px; color:var(--text);
-    background:var(--surface); border:1px solid var(--border);
-    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
-  }
+  header{ margin-bottom:26px; padding-inline-start:clamp(14px, 3vw, 24px); border-inline-start:3px solid var(--accent); }
+  .eyebrow-free{ color:var(--accent-strong); font-weight:700; }
+  h1{ font-family:var(--font-display); font-weight:800; font-size:clamp(1.7rem, 4.3vw, 2.85rem); line-height:1.4; margin:0 0 9px; }
+  header > p{ margin:0 0 7px; max-width:64ch; color:var(--muted); font-size:1rem; }
+  header a{ color:var(--accent-strong); text-underline-offset:4px; font-size:.88rem; }
 
-  /* ---- console layout ---- */
-  .console{ display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:24px; align-items:start; }
-  @media (max-width:900px){
-    .console{ grid-template-columns:1fr; }
-    header{ padding-inline-end:0; }
-    header .mark{ position:static; margin:0 0 6px; width:110px; height:110px; }
-    .floaty{ display:none; }
-    h1{ font-size:2.3rem; }
-  }
+  .console{ display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:20px; align-items:start; }
+  @media (max-width:840px){ .console{ grid-template-columns:1fr; } }
 
   .panel{
     position:relative; background:var(--surface); border:1px solid var(--border);
-    border-radius:var(--radius); padding:28px; box-shadow:var(--shadow);
-    backdrop-filter:blur(18px) saturate(140%); -webkit-backdrop-filter:blur(18px) saturate(140%);
-    animation:rise .8s cubic-bezier(.16,1,.3,1) both;
-  }
-  .console .panel:nth-child(2){ animation-delay:.12s; }
-  .panel::before{
-    content:''; position:absolute; inset-inline:28px; top:0; height:2px; border-radius:0 0 4px 4px;
-    background:linear-gradient(90deg, var(--c1), var(--c2), var(--c3));
-    opacity:.9;
+    border-radius:var(--radius); padding:clamp(16px, 2.3vw, 25px); box-shadow:var(--shadow);
   }
   .panel h2{
     display:flex; align-items:center; gap:10px;
@@ -190,47 +114,12 @@
   }
   .panel h2 .num{
     display:inline-grid; place-items:center; width:28px; height:28px; border-radius:9px; font-size:.82rem;
-    background:linear-gradient(135deg, var(--accent), var(--accent-2)); color:#fff; font-weight:700;
+    background:var(--surface-2); color:var(--accent-strong); font-weight:700; border:1px solid var(--border);
   }
   @keyframes rise{ from{ opacity:0; transform:translateY(16px); } to{ opacity:1; transform:none; } }
 
-  /* ---- buddy (mascot) ---- */
-  .buddy{ display:flex; align-items:center; gap:12px; margin:-4px 0 22px; }
-  .buddy svg{ width:92px; height:92px; flex:none; overflow:visible; filter:drop-shadow(0 8px 14px rgba(0,0,0,.22)); }
-  .bubble{
-    --bubble:color-mix(in srgb, var(--surface-solid) 86%, var(--accent) 14%);
-    position:relative; flex:1; background:var(--bubble); border:1px solid var(--border-strong);
-    border-radius:16px; padding:11px 16px; font-size:.9rem; line-height:1.8; min-height:50px;
-    display:flex; align-items:center;
-  }
-  .bubble::before{
-    content:''; position:absolute; inset-inline-start:-7px; top:50%; width:13px; height:13px;
-    background:var(--bubble); transform:translateY(-50%) rotate(45deg);
-  }
-  [dir="rtl"] .bubble::before{ border-top:1px solid var(--border-strong); border-right:1px solid var(--border-strong); }
-  [dir="ltr"] .bubble::before{ border-left:1px solid var(--border-strong); border-bottom:1px solid var(--border-strong); }
-  .buddy svg .bob{ animation:bob 3.4s ease-in-out infinite; transform-origin:60px 110px; }
-  .buddy svg[data-state="listening"] .bob{ animation-duration:.9s; }
-  .buddy svg[data-state="thinking"] .bob{ animation-duration:1.8s; }
-  .buddy svg[data-state="happy"] .bob{ animation:hop .7s ease 2; }
-  @keyframes bob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-3px); } }
-  @keyframes hop{ 0%,100%{ transform:translateY(0); } 40%{ transform:translateY(-10px); } }
-  .buddy .eyes{ transform-box:fill-box; transform-origin:center; animation:blink 5s infinite; }
-  @keyframes blink{ 0%,93%,100%{ transform:scaleY(1); } 96%{ transform:scaleY(.1); } }
-  .buddy svg [data-s]{ display:none; }
-  .buddy svg[data-state="idle"] [data-s~="idle"],
-  .buddy svg[data-state="listening"] [data-s~="listening"],
-  .buddy svg[data-state="thinking"] [data-s~="thinking"],
-  .buddy svg[data-state="happy"] [data-s~="happy"],
-  .buddy svg[data-state="talking"] [data-s~="talking"],
-  .buddy svg[data-state="error"] [data-s~="error"]{ display:inline; }
-  .buddy svg[data-state="talking"] .mouth-o{ transform-box:fill-box; transform-origin:center; animation:talk .28s ease-in-out infinite alternate; }
-  @keyframes talk{ from{ transform:scaleY(.45); } to{ transform:scaleY(1.15); } }
-  .wave{ animation:wave 1s ease-in-out infinite; }
-  .wave.w2{ animation-delay:.25s; }
-  @keyframes wave{ 0%,100%{ opacity:.15; } 50%{ opacity:1; } }
-  .tdot{ animation:wave 1.2s ease-in-out infinite; }
-  .tdot.d2{ animation-delay:.2s; } .tdot.d3{ animation-delay:.4s; }
+  .analysis-feedback{ margin:-8px 0 17px; color:var(--muted); font-size:.85rem; }
+  .analysis-feedback[data-state="error"]{ color:var(--danger); }
 
   label{ display:block; font-size:.9rem; font-weight:500; color:var(--muted); margin-bottom:7px; }
   label.check{ display:flex; align-items:center; gap:9px; cursor:pointer; margin:14px 0 4px; color:var(--text); }
@@ -263,16 +152,17 @@
   .samples .lbl{ font-size:.82rem; color:var(--muted); margin-inline-end:2px; }
   .sample{
     font:inherit; font-size:.82rem; cursor:pointer; color:var(--text);
-    background:var(--surface-2); border:1px solid var(--border); border-radius:999px; padding:4px 13px;
-    transition:border-color 150ms ease, transform 150ms ease, background 150ms ease;
+    background:var(--surface-2); border:1px solid var(--border); border-radius:7px; padding:4px 13px;
+    transition:border-color 150ms ease, background 150ms ease;
   }
-  .sample:hover{ border-color:var(--accent); transform:translateY(-2px); background:color-mix(in srgb, var(--accent) 10%, transparent); }
+  .sample:hover{ border-color:var(--accent); }
   .sample.clear{ color:var(--muted); }
+  #defenseDemoBtn{ color:var(--accent-strong); border-color:var(--border-strong); }
 
   textarea{
-    width:100%; min-height:230px; max-height:520px; resize:vertical;
+    width:100%; min-height:172px; max-height:520px; resize:vertical;
     background:var(--surface-2); color:var(--text);
-    border:1px solid var(--border); border-radius:14px;
+    border:1px solid var(--border-strong); border-radius:8px;
     padding:16px; font:inherit; line-height:1.95;
     transition:border-color 150ms ease, box-shadow 150ms ease;
   }
@@ -296,20 +186,11 @@
   .actions{ display:flex; align-items:center; gap:14px; margin-top:22px; flex-wrap:wrap; }
   .dictation-actions{ display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
   button.primary{
-    position:relative; overflow:hidden;
-    border:0; border-radius:14px; padding:13px 34px; font:inherit; font-weight:700; font-size:1rem;
-    background:linear-gradient(120deg, var(--accent), var(--accent-2)); color:#fff; cursor:pointer;
-    box-shadow:0 12px 28px -12px var(--accent);
-    transition:transform 150ms ease, box-shadow 200ms ease, filter 150ms ease;
+    border:0; border-radius:8px; padding:10px 24px; font:inherit; font-weight:700;
+    background:var(--accent); color:var(--on-accent); cursor:pointer;
+    transition:background 150ms ease;
   }
-  button.primary::after{
-    content:''; position:absolute; inset:0;
-    background:linear-gradient(110deg, transparent 30%, rgba(255,255,255,.3) 50%, transparent 70%);
-    transform:translateX(120%); transition:transform 650ms ease;
-  }
-  button.primary:hover:not(:disabled)::after{ transform:translateX(-120%); }
-  button.primary:hover:not(:disabled){ box-shadow:0 16px 34px -12px var(--accent); filter:brightness(1.06); }
-  button.primary:active:not(:disabled){ transform:translateY(1px); }
+  button.primary:hover:not(:disabled){ background:var(--accent-strong); }
   button.primary:disabled{ opacity:.5; cursor:not-allowed; }
   #status{ color:var(--muted); font-size:.88rem; min-height:1.2em; }
   .hint{ font-size:.76rem; color:var(--muted); opacity:.85; }
@@ -335,11 +216,10 @@
   #result{ display:flex; flex-direction:column; gap:20px; }
   #result > *{ animation:rise .6s cubic-bezier(.16,1,.3,1) both; }
   .empty-state{
-    color:var(--muted); font-size:.95rem; margin:0; text-align:center;
-    padding:46px 16px; border:1.5px dashed var(--border-strong); border-radius:14px;
+    color:var(--muted); font-size:.93rem; margin:0;
+    padding:24px 16px; border:1px dashed var(--border-strong); border-radius:8px;
   }
-  .empty-state::before{ content:'🧬'; display:block; font-size:2rem; margin-bottom:8px; }
-  .disclaimer{ margin:18px 0 0; font-size:.76rem; color:var(--muted); text-align:center; line-height:1.9; }
+  .disclaimer{ margin:14px 0 0; font-size:.8rem; color:var(--muted); line-height:1.8; }
 
   /* tabs */
   .tabs{ display:flex; gap:6px; padding:4px; background:var(--surface-2); border:1px solid var(--border); border-radius:14px; }
@@ -645,13 +525,13 @@
   body.present{ font-size:19px; }
   :root[data-theme="dark"] body.present{ --muted:#dccbd6; --border-strong:rgba(255,255,255,.26); }
   :root[data-theme="light"] body.present{ --muted:#4e3646; --border-strong:rgba(120,60,95,.4); }
-  body.present .chips, body.present #privacy, body.present #historyPanel, body.present .floaty,
+  body.present #historyPanel,
   body.present #micHint, body.present .hint, body.present .samples .lbl{ display:none!important; }
   body.present .console > .panel:nth-child(2){ position:static; max-height:none; overflow:visible; }
   body.present .trait-head{ font-size:1.1rem; }
   body.present .radar{ max-width:480px; }
   body.present .radar text{ font-size:12.5px; }
-  body.present h1{ font-size:3.4rem; }
+  body.present h1{ font-size:clamp(2rem, 6vw, 3.4rem); }
   body.present .persona .name{ font-size:1.9rem; }
   body.present .disclaimer{ font-size:.9rem; }
 
@@ -661,23 +541,21 @@
     animation:none!important; transition:none!important;
   }
   body.lite .panel{ background:var(--surface-solid); box-shadow:none; }
-  body.lite .tbtn, body.lite .chip, body.lite .theme-toggle{ background:var(--surface-solid); }
-  body.lite::before, body.lite::after{ display:none; }
-  body.lite .floaty{ display:none; }
+  html:has(body.lite){ scroll-behavior:auto; }
 
   @media (prefers-reduced-motion: reduce){
     html{ scroll-behavior:auto; }
-    body::before, .mark .spin, .mark .spin-rev, .floaty, header, .panel, #result > *, .radar .shape,
-    button.mic[aria-pressed="true"], .buddy svg .bob, .buddy .eyes, .wave, .tdot, .persona .big, .sk{ animation:none!important; }
-    .gauge-fill, .marker, button.primary, button.primary::after, .meter i{ transition:none; }
+    #result > *, .radar .shape, button.mic[aria-pressed="true"], .persona .big, .sk{ animation:none!important; }
+    .gauge-fill, .marker, button.primary, .meter i{ transition:none; }
   }
 
   /* ---- print ---- */
   @media print{
     :root, :root[data-theme="dark"], :root[data-theme="light"]{
-      --bg:#fff; --surface:#fff; --surface-solid:#fff; --surface-2:#f6f1f4;
-      --border:#d9d0d5; --border-strong:#b9aab2; --text:#1d1d1d; --muted:#555;
-      --accent:#b0305f; --accent-strong:#8f2750; --accent-2:#6a52d1;
+      color-scheme:light;
+      --bg:#fff; --surface:#fff; --surface-solid:#fff; --surface-2:#f2f5f3;
+      --border:#d7dfdb; --border-strong:#aebeb8; --text:#1d1d1d; --muted:#555;
+      --accent:#236a60; --accent-strong:#19574e; --accent-2:#446c93;
       --danger:#b3382f; --danger-bg:#fdeeec; --danger-border:#f0c4c0; --shadow:none;
     }
     *{ -webkit-print-color-adjust:exact; print-color-adjust:exact; backdrop-filter:none!important; -webkit-backdrop-filter:none!important; animation:none!important; }
@@ -715,46 +593,23 @@
     font-weight:800;
     letter-spacing:-.025em;
   }
-  h1{font-size:clamp(2.25rem,4.5vw,3.35rem);line-height:1.42}
   .eyebrow-free{font-family:var(--font);font-size:.94rem;font-weight:700;letter-spacing:0}
   .panel h2{font-size:1.12rem;line-height:1.7}
   .brand b{font-weight:800;letter-spacing:-.02em}
   .persona .name{font-weight:800;letter-spacing:-.02em}
-  .chip,.sample,.tbtn,button.primary,button.mic,.brand-dot,.floaty,
-  .persona .big,.trait-name .em,.empty-state::before,footer .who{
+  button.mic,
+  .persona .big,.trait-name .em{
     font-family:var(--font),var(--emoji-font);
     font-variant-emoji:emoji;
   }
-  .brand-dot{
-    border:1px solid color-mix(in srgb,var(--text) 14%,transparent);
-    box-shadow:0 7px 18px -8px var(--accent);
-    font-size:1.28rem;
-  }
-  .chip{
-    min-height:36px;padding:6px 13px;font-weight:600;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.035);
-  }
   .sample{
     min-height:36px;padding:5px 12px;font-weight:600;
-  }
-  .sample:first-letter{font-size:1.08em}
-  .floaty{
-    display:grid;place-items:center;width:42px;height:42px;
-    border:1px solid var(--border-strong);border-radius:14px;
-    background:var(--surface);backdrop-filter:blur(10px);
-    font-size:1.35rem;filter:drop-shadow(0 5px 10px rgba(0,0,0,.16));
   }
   .persona .big{
     border:1px solid var(--border);
     font-size:2.35rem;
   }
   .trait-name .em{font-size:1.18rem;line-height:1}
-  .empty-state::before{
-    width:58px;height:58px;margin:0 auto 12px;
-    display:grid;place-items:center;border-radius:18px;
-    background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 16%,transparent),color-mix(in srgb,var(--accent-2) 18%,transparent));
-    border:1px solid var(--border-strong);font-size:1.9rem;
-  }
   button.primary{font-weight:800;letter-spacing:0}
   .tbtn{font-weight:600}
   [dir="ltr"] h1,[dir="ltr"] .panel h2,[dir="ltr"] .persona .name{
@@ -762,13 +617,7 @@
   }
   @media(max-width:600px){
     body{font-size:15.5px;line-height:1.95}
-    h1{font-size:clamp(2rem,8vw,2.55rem);line-height:1.5}
     .panel h2{font-size:1.02rem}
-    .chip{font-size:.78rem;min-height:34px}
-    .floaty{width:36px;height:36px;border-radius:12px}
-  }
-  @media(prefers-reduced-motion:reduce){
-    .floaty{animation:none!important}
   }
 
 
@@ -777,7 +626,7 @@
   .defense-bar-title{font-weight:800;white-space:nowrap}
   .defense-steps{display:flex;gap:6px;flex-wrap:wrap}
   .defense-step{font:inherit;font-size:.78rem;padding:7px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);cursor:pointer}
-  .defense-step.is-active{background:linear-gradient(120deg,var(--accent),var(--accent-2));color:white;border-color:transparent}
+  .defense-step.is-active{background:var(--accent);color:var(--on-accent);border-color:transparent}
   .defense-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
   .defense-console{margin:0 0 18px;padding:16px;border:1px solid var(--border-strong);border-radius:16px;background:var(--surface-solid);box-shadow:0 8px 24px rgba(0,0,0,.12)}
   .defense-console-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
@@ -802,7 +651,8 @@
   .architecture-flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:stretch}
   .architecture-node{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:128px;padding:14px 10px;text-align:center;border:1px solid var(--border);border-radius:14px;background:var(--surface-solid)}
   .architecture-node:not(:last-child)::after{content:"←";position:absolute;inset-inline-end:-13px;top:48%;z-index:2;color:var(--accent);font-size:20px;font-weight:900}
-  .architecture-node>span{font-size:1.5rem}
+  .architecture-node>span{display:grid;place-items:center;width:26px;height:26px;border-radius:5px;background:var(--surface-2);color:var(--accent-strong);font-weight:700;font-size:.78rem}
+  [dir="ltr"] .architecture-node:not(:last-child)::after{content:"→"}
   .architecture-node b{font-size:.85rem}
   .architecture-node small{font-size:.72rem;line-height:1.6;color:var(--muted)}
   .architecture-node.accent-node{border-color:var(--accent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 25%,transparent)}
@@ -845,12 +695,12 @@
     <div class="print-only" id="printTitle"></div>
 
     <div class="topbar">
-      <div class="brand"><span class="brand-dot" aria-hidden="true">🧠</span><b data-i18n="name">ندا جوادی</b><span data-i18n="brandSub">· آزمایشگاه تحلیل شخصیت</span></div>
+      <div class="brand"><b data-i18n="name">ندا جوادی</b><span data-i18n="brandSub">پژوهش کارشناسی ارشد</span></div>
       <div class="toolbar">
-        <button type="button" class="tbtn command-trigger" id="commandBtn" title="دسترسی سریع">⌘ <span data-i18n="quickActions">دسترسی سریع</span> <kbd>Ctrl K</kbd></button>
-        <button type="button" class="tbtn" id="langBtn" data-i18n-title="tLang" title="تغییر زبان رابط">🌐 <span id="langLabel">EN</span></button>
-        <button type="button" class="tbtn" id="presentBtn" aria-pressed="false" data-i18n-title="tPresentTip" title="">📽 <span data-i18n="tPresent">حالت ارائه</span></button>
-        <button type="button" class="tbtn" id="liteBtn" aria-pressed="false" data-i18n-title="tLiteTip" title="">⚡ <span data-i18n="tLite">حالت سبک</span></button>
+        <button type="button" class="tbtn command-trigger" id="commandBtn" title="دسترسی سریع"><span data-i18n="quickActions">دسترسی سریع</span> <kbd>Ctrl K</kbd></button>
+        <button type="button" class="tbtn" id="langBtn" data-i18n-title="tLang" title="تغییر زبان رابط"><span id="langLabel">EN</span></button>
+        <button type="button" class="tbtn" id="presentBtn" aria-pressed="false" data-i18n-title="tPresentTip" title=""><span data-i18n="tPresent">حالت ارائه</span></button>
+        <button type="button" class="tbtn" id="liteBtn" aria-pressed="false" data-i18n-title="tLiteTip" title=""><span data-i18n="tLite">حالت سبک</span></button>
         <div class="theme-toggle" role="group" data-i18n-aria="tTheme" aria-label="انتخاب حالت نمایش">
           <button type="button" id="lightBtn" aria-pressed="false" data-i18n-title="tLight" title="حالت روز">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8l1.8-1.8M18 6l1.8-1.8"/></svg>
@@ -863,42 +713,10 @@
     </div>
 
     <header>
-      <span class="floaty f1" aria-hidden="true">🧠</span>
-      <span class="floaty f2" aria-hidden="true">💬</span>
-      <span class="floaty f3" aria-hidden="true">✨</span>
-      <svg class="mark" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <defs>
-          <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="var(--c1)"/><stop offset="1" stop-color="var(--c2)"/>
-          </linearGradient>
-        </defs>
-        <g class="spin">
-          <polygon points="100,12 184,73 152,171 48,171 16,73" fill="none" stroke="url(#g1)" stroke-width="1.6" opacity=".55"/>
-          <circle cx="100" cy="12" r="4" fill="var(--c1)"/>
-          <circle cx="184" cy="73" r="4" fill="var(--c2)"/>
-          <circle cx="152" cy="171" r="4" fill="var(--c3)"/>
-          <circle cx="48" cy="171" r="4" fill="var(--c4)"/>
-          <circle cx="16" cy="73" r="4" fill="var(--c5)"/>
-        </g>
-        <g class="spin-rev">
-          <polygon points="100,44 154,83 134,147 66,147 46,83" fill="none" stroke="url(#g1)" stroke-width="1.4" opacity=".8"/>
-        </g>
-        <circle cx="100" cy="100" r="30" fill="#ffd9b8"/>
-        <path d="M70 96 Q70 70 100 70 Q130 70 130 96 Q118 82 100 82 Q82 82 70 96Z" fill="#3a2230"/>
-        <circle cx="90" cy="102" r="3.4" fill="#2a1620"/><circle cx="110" cy="102" r="3.4" fill="#2a1620"/>
-        <circle cx="83" cy="111" r="4.5" fill="#ff8fba" opacity=".5"/><circle cx="117" cy="111" r="4.5" fill="#ff8fba" opacity=".5"/>
-        <path d="M91 113 Q100 122 109 113" fill="none" stroke="#7a2a45" stroke-width="2.6" stroke-linecap="round"/>
-      </svg>
-      <p class="eyebrow-free" data-i18n="eyebrow">تحلیل شخصیت بر پایهٔ متن</p>
+      <p class="eyebrow-free" data-i18n="eyebrow">هوش مصنوعی و رباتیک</p>
       <h1 data-i18n="h1">آزمایشگاه تحلیل شخصیت فارسی</h1>
-      <p data-i18n="lead">نوشته‌های فارسی یک نفر را وارد کنید تا پنج عامل شخصیت یا الگوی بیان او به‌صورت اکتشافی برآورد شود. نمونه‌هایی از رفتار واقعی به تفسیر متن کمک می‌کنند.</p>
-      <div class="chips">
-        <span class="chip" data-i18n="chip1">🧠 پنج عامل شخصیت</span>
-        <span class="chip" data-i18n="chip2">⚖️ مقایسهٔ سه روش</span>
-        <span class="chip" data-i18n="chip3">🎙 ورودی صوتی</span>
-        <span class="chip" data-i18n="chip4">🔒 تاریخچهٔ محلی</span>
-      </div>
-      <p><a href="/survey" data-i18n="surveyLink">📋 پیش‌نمایش پرسش‌نامهٔ پژوهش</a></p>
+      <p data-i18n="lead">یک متن فارسی وارد کنید تا برآورد مدل از پنج عامل شخصیت یا الگوی بیان را ببینید. برای مقایسه، می‌توانید متن دوم را هم وارد کنید.</p>
+      <p><a href="/survey" data-i18n="surveyLink">پرسش‌نامهٔ پژوهش</a></p>
     </header>
 
 
@@ -940,11 +758,11 @@
       </summary>
       <div class="architecture-content">
         <div class="architecture-flow" role="list" aria-label="مراحل مفهومی روش">
-          <div class="architecture-node" role="listitem"><span>📚</span><b data-fa="داده برچسب‌دار" data-en="Labeled data">داده برچسب‌دار</b><small data-fa="نمونه‌های دارای برچسب مرجع" data-en="Reference-labeled samples">نمونه‌های دارای برچسب مرجع</small></div>
-          <div class="architecture-node" role="listitem"><span>🗂️</span><b data-fa="داده بدون برچسب" data-en="Unlabeled data">داده بدون برچسب</b><small data-fa="متن‌های فاقد برچسب مرجع" data-en="Texts without reference labels">متن‌های فاقد برچسب مرجع</small></div>
-          <div class="architecture-node accent-node" role="listitem"><span>🤖</span><b data-fa="کمک مدل زبانی بزرگ" data-en="LLM-assisted labeling">کمک مدل زبانی بزرگ</b><small data-fa="تولید پیشنهاد برچسب" data-en="Candidate label generation">تولید پیشنهاد برچسب</small></div>
-          <div class="architecture-node" role="listitem"><span>🔎</span><b data-fa="گزینش و کنترل کیفیت" data-en="Selection & quality control">گزینش و کنترل کیفیت</b><small data-fa="بررسی و پالایش برچسب‌های پیشنهادی" data-en="Review and filtering of candidate labels">بررسی و پالایش برچسب‌های پیشنهادی</small></div>
-          <div class="architecture-node" role="listitem"><span>📊</span><b data-fa="آموزش و ارزیابی" data-en="Training & evaluation">آموزش و ارزیابی</b><small data-fa="سنجش روی بخش آزمون پایلوت" data-en="Evaluation on the pilot holdout">سنجش روی بخش آزمون پایلوت</small></div>
+          <div class="architecture-node" role="listitem"><span aria-hidden="true" data-fa="۱" data-en="1">۱</span><b data-fa="داده برچسب‌دار" data-en="Labeled data">داده برچسب‌دار</b><small data-fa="نمونه‌های دارای برچسب مرجع" data-en="Reference-labeled samples">نمونه‌های دارای برچسب مرجع</small></div>
+          <div class="architecture-node" role="listitem"><span aria-hidden="true" data-fa="۲" data-en="2">۲</span><b data-fa="داده بدون برچسب" data-en="Unlabeled data">داده بدون برچسب</b><small data-fa="متن‌های فاقد برچسب مرجع" data-en="Texts without reference labels">متن‌های فاقد برچسب مرجع</small></div>
+          <div class="architecture-node accent-node" role="listitem"><span aria-hidden="true" data-fa="۳" data-en="3">۳</span><b data-fa="کمک مدل زبانی بزرگ" data-en="LLM-assisted labeling">کمک مدل زبانی بزرگ</b><small data-fa="تولید پیشنهاد برچسب" data-en="Candidate label generation">تولید پیشنهاد برچسب</small></div>
+          <div class="architecture-node" role="listitem"><span aria-hidden="true" data-fa="۴" data-en="4">۴</span><b data-fa="گزینش و کنترل کیفیت" data-en="Selection & quality control">گزینش و کنترل کیفیت</b><small data-fa="بررسی و پالایش برچسب‌های پیشنهادی" data-en="Review and filtering of candidate labels">بررسی و پالایش برچسب‌های پیشنهادی</small></div>
+          <div class="architecture-node" role="listitem"><span aria-hidden="true" data-fa="۵" data-en="5">۵</span><b data-fa="آموزش و ارزیابی" data-en="Training & evaluation">آموزش و ارزیابی</b><small data-fa="سنجش روی بخش آزمون پایلوت" data-en="Evaluation on the pilot holdout">سنجش روی بخش آزمون پایلوت</small></div>
         </div>
         <p class="architecture-caveat" data-fa="توجه: این نمودار، نمای مفهومیِ موضوع پژوهش است؛ جزئیات دقیق تولید برچسب، آستانه‌ها، پالایش و آموزش باید با فصل روش‌شناسی و پیاده‌سازی واقعی پایان‌نامه تطبیق داده شود. این نمودار به‌تنهایی اثبات نمی‌کند که همه این مراحل در API فعلی اجرا می‌شوند." data-en="Note: This is a conceptual view of the research topic. Exact labeling, thresholds, filtering, and training details must be aligned with the thesis methodology and actual implementation. This diagram alone does not claim that every stage runs in the current API.">توجه: این نمودار، نمای مفهومیِ موضوع پژوهش است؛ جزئیات دقیق تولید برچسب، آستانه‌ها، پالایش و آموزش باید با فصل روش‌شناسی و پیاده‌سازی واقعی پایان‌نامه تطبیق داده شود. این نمودار به‌تنهایی اثبات نمی‌کند که همه این مراحل در API فعلی اجرا می‌شوند.</p>
       </div>
@@ -952,56 +770,9 @@
 
     <div class="console">
       <section class="panel" aria-label="ورودی تحلیل" data-i18n-aria="aInput">
-        <h2><span class="num">۱</span><span data-i18n="p1">✍️ متن و روش تحلیل</span></h2>
+        <h2><span class="num" aria-hidden="true">۱</span><span data-i18n="p1">متن و روش تحلیل</span></h2>
 
-        <div class="buddy">
-          <svg id="buddySvg" data-state="idle" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="دستیار">
-            <defs>
-              <linearGradient id="shirt" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#e8639a"/><stop offset="1" stop-color="#9b87f5"/>
-              </linearGradient>
-            </defs>
-            <g class="bob">
-              <path d="M16 122 Q16 96 60 94 Q104 96 104 122Z" fill="url(#shirt)"/>
-              <rect x="53" y="84" width="14" height="14" rx="5" fill="#f5c9a4"/>
-              <circle cx="60" cy="56" r="38" fill="#ffd9b8"/>
-              <path d="M21 56 Q20 14 60 14 Q100 14 99 56 Q88 34 60 32 Q32 34 21 56Z" fill="#3a2230"/>
-              <path d="M22 54 A38 38 0 0 1 98 54" fill="none" stroke="#ff8fba" stroke-width="6" stroke-linecap="round"/>
-              <rect x="13" y="48" width="14" height="26" rx="7" fill="#e8639a"/>
-              <rect x="93" y="48" width="14" height="26" rx="7" fill="#e8639a"/>
-              <circle cx="37" cy="69" r="5.5" fill="#ff8fba" opacity=".5"/>
-              <circle cx="83" cy="69" r="5.5" fill="#ff8fba" opacity=".5"/>
-              <g class="eyes" data-s="idle listening thinking talking error">
-                <circle cx="46" cy="58" r="5" fill="#2a1620"/><circle cx="74" cy="58" r="5" fill="#2a1620"/>
-                <circle cx="47.6" cy="56.2" r="1.6" fill="#fff"/><circle cx="75.6" cy="56.2" r="1.6" fill="#fff"/>
-              </g>
-              <g data-s="happy" fill="none" stroke="#2a1620" stroke-width="3.2" stroke-linecap="round">
-                <path d="M40 60 Q46 51 52 60"/><path d="M68 60 Q74 51 80 60"/>
-              </g>
-              <path data-s="idle" d="M50 72 Q60 81 70 72" fill="none" stroke="#7a2a45" stroke-width="3" stroke-linecap="round"/>
-              <ellipse class="mouth-o" data-s="listening talking" cx="60" cy="75" rx="5" ry="6.5" fill="#7a2a45"/>
-              <path data-s="thinking" d="M53 76 H67" fill="none" stroke="#7a2a45" stroke-width="3" stroke-linecap="round"/>
-              <path data-s="happy" d="M47 70 Q60 92 73 70Z" fill="#7a2a45" stroke="#7a2a45" stroke-width="2" stroke-linejoin="round"/>
-              <path data-s="error" d="M51 79 Q60 70 69 79" fill="none" stroke="#7a2a45" stroke-width="3" stroke-linecap="round"/>
-              <g data-s="listening" fill="none" stroke="#ff8fba" stroke-width="3" stroke-linecap="round">
-                <path class="wave" d="M110 44 Q118 61 110 78"/><path class="wave w2" d="M117 36 Q130 61 117 86"/>
-                <path class="wave" d="M10 44 Q2 61 10 78"/><path class="wave w2" d="M3 36 Q-10 61 3 86"/>
-              </g>
-              <g data-s="thinking" fill="#9b87f5">
-                <circle class="tdot" cx="92" cy="22" r="4"/><circle class="tdot d2" cx="103" cy="12" r="5"/><circle class="tdot d3" cx="116" cy="3" r="6"/>
-              </g>
-              <g data-s="talking" fill="none" stroke="#9b87f5" stroke-width="3" stroke-linecap="round">
-                <path class="wave" d="M104 30 Q112 22 120 30"/><path class="wave w2" d="M100 20 Q112 6 124 20"/>
-              </g>
-              <path data-s="error" d="M92 36 Q97 46 92 50 Q87 46 92 36Z" fill="#4fa8f0"/>
-              <g data-s="happy" fill="#f2b04b">
-                <path d="M100 18 l2.4 5 5 .6 -3.8 3.5 1 5.2 -4.6 -2.7 -4.6 2.7 1 -5.2 -3.8 -3.5 5 -.6z"/>
-                <circle cx="16" cy="20" r="3"/><circle cx="108" cy="92" r="2.4"/>
-              </g>
-            </g>
-          </svg>
-          <div class="bubble" id="bubble" role="status" aria-live="polite"></div>
-        </div>
+        <p class="analysis-feedback" id="analysisFeedback" data-state="idle" role="status"></p>
 
         <form id="form">
           <label for="mode" data-i18n="methodLabel">روش تحلیل</label>
@@ -1014,23 +785,23 @@
           <p id="privacy" data-i18n="privacy">در این حالت، متن واردشده برای تحلیل (و ترجمه برای مدل دیتاست) به API ارسال می‌شود.</p>
           <p id="setup" hidden></p>
 
-          <label class="check"><input type="checkbox" id="compareBox"><span data-i18n="compareToggle">🆚 مقایسهٔ دو متن (فرد الف و فرد ب)</span></label>
+          <label class="check"><input type="checkbox" id="compareBox"><span data-i18n="compareToggle">مقایسهٔ دو متن</span></label>
 
           <label for="input" id="labelA" data-i18n="inputLabel">متن ورودی</label>
           <div class="samples" id="samples">
             <span class="lbl" data-i18n="samplesLbl">نمونه متن:</span>
-            <button type="button" class="sample" data-sample="extra" data-i18n="s1">🎉 برون‌گرا</button>
-            <button type="button" class="sample" data-sample="intro"><span aria-hidden="true">📚</span> <span data-i18n="sampleIntro">درون‌گرا</span></button>
-            <button type="button" class="sample" data-sample="consc" data-i18n="s2">🎯 منظم</button>
-            <button type="button" class="sample" data-sample="unplanned"><span aria-hidden="true">🌀</span> <span data-i18n="sampleUnplanned">بی‌برنامه</span></button>
-            <button type="button" class="sample" data-sample="neuro" data-i18n="s3">🌊 مضطرب</button>
-            <button type="button" class="sample" data-sample="calm"><span aria-hidden="true">🌿</span> <span data-i18n="sampleCalm">خونسرد</span></button>
-            <button type="button" class="sample" data-sample="open" data-i18n="s4">🎨 کنجکاو</button>
-            <button type="button" class="sample" data-sample="familiar"><span aria-hidden="true">🏡</span> <span data-i18n="sampleFamiliar">تجربه‌های آشنا</span></button>
-            <button type="button" class="sample" data-sample="agree"><span aria-hidden="true">🤝</span> <span data-i18n="sampleAgree">اهل همکاری</span></button>
-            <button type="button" class="sample" data-sample="firm"><span aria-hidden="true">🧱</span> <span data-i18n="sampleFirm">کم‌تمایل به مصالحه</span></button>
+            <button type="button" class="sample" data-sample="extra" data-i18n="s1">برون‌گرا</button>
+            <button type="button" class="sample" data-sample="intro" data-i18n="sampleIntro">درون‌گرا</button>
+            <button type="button" class="sample" data-sample="consc" data-i18n="s2">منظم</button>
+            <button type="button" class="sample" data-sample="unplanned" data-i18n="sampleUnplanned">بی‌برنامه</button>
+            <button type="button" class="sample" data-sample="neuro" data-i18n="s3">مضطرب</button>
+            <button type="button" class="sample" data-sample="calm" data-i18n="sampleCalm">خونسرد</button>
+            <button type="button" class="sample" data-sample="open" data-i18n="s4">کنجکاو</button>
+            <button type="button" class="sample" data-sample="familiar" data-i18n="sampleFamiliar">تجربه‌های آشنا</button>
+            <button type="button" class="sample" data-sample="agree" data-i18n="sampleAgree">اهل همکاری</button>
+            <button type="button" class="sample" data-sample="firm" data-i18n="sampleFirm">کم‌تمایل به مصالحه</button>
             <button type="button" class="sample" id="defenseDemoBtn" data-i18n="defenseDemoBtn">نمونهٔ مقایسه برای دفاع</button>
-            <button type="button" class="sample clear" data-sample="clear" data-i18n="s5">🧹 پاک‌کردن</button>
+            <button type="button" class="sample clear" data-sample="clear" data-i18n="s5">پاک‌کردن</button>
           </div>
           <textarea id="input" maxlength="12000" data-i18n-ph="ph" placeholder="" required></textarea>
           <div class="field-foot">
@@ -1066,7 +837,7 @@
             <label for="saveHistory" data-i18n="saveLabel">ذخیرهٔ این تحلیل در تاریخچهٔ محلی (برای گزارش PDF/CSV)</label>
           </div>
           <div class="actions">
-            <button class="primary" id="submit" type="submit" data-i18n="submit">🔍 تحلیل متن</button>
+            <button class="primary" id="submit" type="submit" data-i18n="submit">تحلیل متن</button>
             <button class="mic" id="mic" type="button" aria-pressed="false" data-i18n-title="micTitle" data-i18n-aria="micAria" title="" aria-label="" hidden>🎙</button>
             <div class="dictation-actions" id="dictationActions" role="group" data-i18n-aria="dictationActions" aria-label="کنترل‌های دیکته" hidden>
               <button type="button" class="small" id="resumeDictation" data-i18n="dictationResume">ادامهٔ دیکته</button>
@@ -1079,7 +850,7 @@
       </section>
 
       <section class="panel" aria-label="نتیجهٔ تحلیل" data-i18n-aria="aResult">
-        <h2><span class="num">۲</span><span data-i18n="p2">📊 نتیجه</span></h2>
+        <h2><span class="num" aria-hidden="true">۲</span><span data-i18n="p2">نتیجه</span></h2>
         <div id="result" aria-live="polite">
           <p class="empty-state" data-i18n="empty">پس از تحلیل، نتیجه اینجا نمایش داده می‌شود.</p>
         </div>
@@ -1117,7 +888,7 @@
     </div>
 
     <footer>
-      <div class="who">🎓 <span data-i18n="name">ندا جوادی</span></div>
+      <div class="who" data-i18n="name">ندا جوادی</div>
       <div data-i18n="role">دانشجوی کارشناسی‌ ارشد هوش مصنوعی و رباتیک</div>
       <div class="thesis" data-i18n="thesis">پیش‌بینی شخصیت کاربران فارسی‌زبان با رویکرد نیمه‌نظارتی مبتنی بر مدل‌های زبانی بزرگ</div>
     </footer>
@@ -1146,10 +917,10 @@
        ===================================================== */
     const I18N = {
       fa: {
-        name:'ندا جوادی', brandSub:'· آزمایشگاه تحلیل شخصیت', quickActions:'دسترسی سریع', role:'دانشجوی کارشناسی‌ ارشد هوش مصنوعی و رباتیک',
+        name:'ندا جوادی', brandSub:'پژوهش کارشناسی ارشد', quickActions:'دسترسی سریع', role:'دانشجوی کارشناسی‌ ارشد هوش مصنوعی و رباتیک',
         thesis:'پیش‌بینی شخصیت کاربران فارسی‌زبان با رویکرد نیمه‌نظارتی مبتنی بر مدل‌های زبانی بزرگ',
         tLang:'تغییر زبان رابط', tPresent:'حالت ارائه', tPresentTip:'فونت بزرگ‌تر و حذف بخش‌های اضافه برای نمایش روی پروژکتور (Esc برای خروج)',
-        tLite:'حالت سبک', tLiteTip:'غیرفعال کردن افکت‌ها و تاری شیشه‌ای برای سیستم‌های کند', tTheme:'انتخاب حالت نمایش', tLight:'حالت روز', tDark:'حالت شب',
+        tLite:'حالت سبک', tLiteTip:'نمایش صفحه بدون حرکت و سایهٔ پنل‌ها', tTheme:'انتخاب حالت نمایش', tLight:'حالت روز', tDark:'حالت شب',
         defenseReadinessBtn:'بررسی آمادگی', defenseOfflineBtn:'دموی آفلاین', defenseConsoleTitle:'آمادگی دفاع',
         defenseConsoleIntro:'این آزمون از متن و صدای ساختگی استفاده می‌کند و از سهمیهٔ API کم می‌کند. آزمون میکروفون صدای شما را ارسال یا ذخیره نمی‌کند.',
         defenseRefreshBtn:'آزمون تحلیل و صدا', defenseMicBtn:'آزمون میکروفون', defenseAudioLabel:'پخش صدای نمونهٔ فارسی',
@@ -1167,18 +938,17 @@
         defenseOfflineLabel:'نتیجهٔ از پیش اجراشده · دموی آفلاین', defenseOfflineMeta:'زمان ثبت: {date} · مدل زبانی: {model}',
         defenseOfflineNote:'این گزارش از اجرای قبلی مدل‌ها روی دو متن ساختگی می‌آید. برای متن‌های جدید، اجرای آنلاین لازم است.',
         defenseShowText:'دیدن متن نمونه', defenseOfferOffline:'اگر اینترنت یا API در دسترس نیست، گزارش از پیش اجراشده را باز کن.',
-        eyebrow:'تحلیل شخصیت بر پایهٔ متن', h1:'آزمایشگاه تحلیل شخصیت فارسی',
-        lead:'نوشته‌های فارسی یک نفر را وارد کنید تا پنج عامل شخصیت یا الگوی بیان او به‌صورت اکتشافی برآورد شود. نمونه‌هایی از رفتار واقعی به تفسیر متن کمک می‌کنند.',
-        chip1:'🧠 پنج عامل شخصیت', chip2:'⚖️ مقایسهٔ سه روش', chip3:'🎙 ورودی صوتی', chip4:'🔒 تاریخچهٔ محلی',
-        surveyLink:'📋 پیش‌نمایش پرسش‌نامهٔ پژوهش',
-        p1:'✍️ متن و روش تحلیل', p2:'📊 نتیجه', aInput:'ورودی تحلیل', aResult:'نتیجهٔ تحلیل', aHistory:'تاریخچهٔ تحلیل‌ها',
+        eyebrow:'هوش مصنوعی و رباتیک', h1:'آزمایشگاه تحلیل شخصیت فارسی',
+        lead:'یک متن فارسی وارد کنید تا برآورد مدل از پنج عامل شخصیت یا الگوی بیان را ببینید. برای مقایسه، می‌توانید متن دوم را هم وارد کنید.',
+        surveyLink:'پرسش‌نامهٔ پژوهش',
+        p1:'متن و روش تحلیل', p2:'نتیجه', aInput:'ورودی تحلیل', aResult:'نتیجهٔ تحلیل', aHistory:'تاریخچهٔ تحلیل‌ها',
         methodLabel:'روش تحلیل', mAll:'پنج عامل شخصیت با هر سه روش (پیشنهادی)', mLlm:'پنج عامل شخصیت با ChatGPT (API)',
         mStyle:'الگوی غالب بیان (مدل آفلاین)', mTrained:'پنج عامل شخصیت با مدل آموزش‌دیده محلی',
         privacy:'متن برای تحلیل، یافتن شاهد متنی و در صورت نیاز ترجمه، به API ارسال می‌شود.',
         setupMsg:'برای فعال کردن این روش، نشانی رسمی API و نام مدل حساب خود را در فایل .env تنظیم و صفحه را تازه کنید.',
-        compareToggle:'🆚 مقایسهٔ دو متن (فرد الف و فرد ب)',
+        compareToggle:'مقایسهٔ دو متن',
         inputLabel:'متن ورودی', inputLabelA:'متن فرد الف', inputLabelB:'متن فرد ب',
-        samplesLbl:'نمونه متن:', s1:'🎉 برون‌گرا', s2:'🎯 منظم', s3:'🌊 مضطرب', s4:'🎨 کنجکاو', s5:'🧹 پاک‌کردن',
+        samplesLbl:'نمونه‌ها:', s1:'برون‌گرا', s2:'منظم', s3:'مضطرب', s4:'کنجکاو', s5:'پاک‌کردن',
         sampleIntro:'درون‌گرا', sampleFirm:'کم‌تمایل به مصالحه', sampleAgree:'اهل همکاری',
         sampleUnplanned:'بی‌برنامه', sampleCalm:'خونسرد', sampleFamiliar:'تجربه‌های آشنا',
         ph:'بنویسید یا با دکمهٔ 🎙 صحبت کنید. برای مثال: دوست دارم ایده‌های جدید را امتحان کنم و از تجربه‌های متفاوت یاد بگیرم...',
@@ -1217,14 +987,14 @@
         trialCaveat:'حد این دمو: سازگاری دست‌کم ۱۰ امتیاز بیشتر و تغییر برون‌گرایی حداکثر ۸ امتیاز. این آزمون فقط رفتار دو گزینه را روی همین دو متن می‌سنجد.',
         adq:'کفایت متن: ', adq0:'هنوز چیزی وارد نشده', adq1:'خیلی کوتاه — اطمینان پایین است', adq2:'کوتاه — قابل‌قبول، ولی بلندتر بهتر است',
         adq3:'مناسب — برآورد قابل‌اتکا', adq4:'عالی — شواهد کافی',
-        saveLabel:'ذخیرهٔ این تحلیل در تاریخچهٔ محلی (برای گزارش PDF/CSV)', submit:'🔍 تحلیل متن',
+        saveLabel:'ذخیرهٔ این تحلیل در تاریخچهٔ محلی (برای گزارش PDF/CSV)', submit:'تحلیل متن',
         micTitle:'دیکته صوتی (فارسی) — برای شروع و توقف بزنید', micAria:'دیکته صوتی', ctrlHint:'Ctrl+Enter برای تحلیل',
-        bIdle:'سلام! متن را بنویسید، با 🎙 بگویید، یا یکی از نمونه‌ها را امتحان کنید.',
+        bIdle:'متن را بنویسید، دیکته کنید یا یکی از نمونه‌ها را انتخاب کنید.',
         bSample:'نمونه آماده است؛ «تحلیل متن» را بزنید.', bTextReady:'متن آماده است؛ «تحلیل متن» را بزنید.',
-        bListening:'گوش می‌دهم... صحبت کنید 👂', bMicDenied:'به میکروفون دسترسی ندارم 😕 اجازه را در مرورگر بدهید.',
-        bThinking:'دارم متن را تحلیل می‌کنم... ⏳', bHappy:'تحلیل آماده شد! 🎉 نتیجه را در بخش کناری ببینید.',
-        bError:'مشکلی پیش آمد 😕 پیام خطا را در بخش نتیجه ببینید.',
-        bTalking:'در حال خواندن خلاصهٔ نتیجه... 🔊', bCard:'کارت شخصیت ذخیره شد 🖼', bNeedB:'متن فرد ب را هم وارد کنید.',
+        bListening:'در حال دریافت صدا…', bMicDenied:'برای دیکته، دسترسی مرورگر به میکروفون را فعال کنید.',
+        bThinking:'در حال تحلیل متن…', bHappy:'نتیجهٔ تحلیل آماده است.',
+        bError:'تحلیل کامل نشد. پیام خطا در بخش نتیجه آمده است.',
+        bTalking:'خلاصهٔ نتیجه در حال پخش است.', bCard:'کارت شخصیت ذخیره شد.', bNeedB:'متن دوم را هم وارد کنید.',
         speechNoVoice:'مرورگر صدای فارسی در دسترس ندارد. برای خواندن خلاصهٔ فارسی، باید یک صدای فارسی در مرورگر موجود باشد.',
         speechNoSynth:'این مرورگر خواندن متن با صدا را پشتیبانی نمی‌کند.', speechLoading:'در حال آماده کردن صدا…',
         speechPlaying:'خلاصه در حال پخش است.', speechBlocked:'مرورگر اجازهٔ پخش نداد. دوباره دکمهٔ خواندن خلاصه را بزنید.',
@@ -1238,6 +1008,7 @@
         resultCueNote:'برداشت از متن: {signal}',
         resultBehavior:'برآورد مدل نشانه‌هایی از {signal} دارد.',
         resultOutdated:'ورودی تحلیل تغییر کرده است. برای دیدن نتیجهٔ تازه، «تحلیل متن» را بزنید.',
+        resultSameText:'دو متن یکسان‌اند؛ نتیجهٔ یک تحلیل نمایش داده می‌شود.',
         resultNearReading:'برآورد این عامل نزدیک به میانگین نمونهٔ مرجع است.',
         resultNearOverview:'برآورد هر پنج عامل نزدیک به میانگین نمونهٔ مرجع است.',
         resultNearPartial:'برآوردهای قابل‌تفسیر نزدیک به میانگین نمونهٔ مرجع‌اند. برای برخی عامل‌ها برآورد قابل‌تفسیر در دست نیست.',
@@ -1309,7 +1080,7 @@
         llmRaw:'برآورد متنی پیش از کالیبراسیون: {score} از ۱۰۰',
         noRankedTraits:'این روش در دادهٔ ارزیابی هیچ‌یک از ویژگی‌ها را به‌اندازهٔ کافی تفکیک نکرده است.',
         relUnit:' امتیاز از میانگین',
-        actSpeak:'🔊 خواندن خلاصه', actStop:'⏹ توقف', actCard:'🖼 دانلود کارت شخصیت', actPrint:'🖨 چاپ نتیجه',
+        actSpeak:'خواندن خلاصه', actStop:'توقف پخش', actCard:'دانلود کارت شخصیت', actPrint:'چاپ نتیجه',
         lvl_low:'اطمینان پایین', lvl_medium:'اطمینان متوسط', lvl_high:'اطمینان بالا',
         rankedTraits:'ویژگی‌های قابل‌رتبه‌بندی: {n} از ۵.',
         traitFlat:'ثابت', traitFlatTip:'کالیبراسیون این ویژگی را ثابت کرده است؛ همهٔ متون تقریباً همین نمره را می‌گیرند و فقط میانگین گزارش می‌شود.',
@@ -1334,10 +1105,10 @@
         printSub:'گزارش تحلیل'
       },
       en: {
-        name:'Neda Javadi', brandSub:'· Personality Analysis Lab', quickActions:'Quick actions', role:'M.Sc. student in Artificial Intelligence & Robotics',
+        name:'Neda Javadi', brandSub:'Master’s research', quickActions:'Quick actions', role:'M.Sc. student in Artificial Intelligence & Robotics',
         thesis:'Predicting the personality of Persian-speaking users with a semi-supervised, LLM-based approach',
         tLang:'Switch interface language', tPresent:'Presentation', tPresentTip:'Larger fonts and fewer elements for projectors (Esc to exit)',
-        tLite:'Lite mode', tLiteTip:'Turn off effects and glass blur on slow machines', tTheme:'Display mode', tLight:'Light mode', tDark:'Dark mode',
+        tLite:'Lite mode', tLiteTip:'Turn off motion and panel shadows', tTheme:'Display mode', tLight:'Light mode', tDark:'Dark mode',
         defenseReadinessBtn:'Check readiness', defenseOfflineBtn:'Offline demo', defenseConsoleTitle:'Defense readiness',
         defenseConsoleIntro:'This check sends synthetic text and audio and uses API quota. The microphone test does not send or save your recording.',
         defenseRefreshBtn:'Test analysis and audio', defenseMicBtn:'Test microphone', defenseAudioLabel:'Play the Persian audio sample',
@@ -1355,18 +1126,17 @@
         defenseOfflineLabel:'Previously run report · Offline demo', defenseOfflineMeta:'Recorded: {date} · Language model: {model}',
         defenseOfflineNote:'This report comes from a previous run on two synthetic texts. New texts require a live run.',
         defenseShowText:'View sample text', defenseOfferOffline:'If internet or API access is down, open the previously run report.',
-        eyebrow:'Text-based personality analysis', h1:'Persian Personality Analysis Lab',
-        lead:'Enter Persian writing for an exploratory estimate of Big Five traits or writing style. Examples of real behavior help put the writing in context.',
-        chip1:'🧠 Big Five traits', chip2:'⚖️ Three methods compared', chip3:'🎙 Voice input', chip4:'🔒 Local history',
-        surveyLink:'📋 Preview the research questionnaire',
-        p1:'✍️ Text & method', p2:'📊 Result', aInput:'Analysis input', aResult:'Analysis result', aHistory:'Analysis history',
+        eyebrow:'Artificial intelligence and robotics', h1:'Persian Personality Analysis Lab',
+        lead:'Enter a Persian text to see the model’s estimate of Big Five traits or writing style. Add a second text to compare.',
+        surveyLink:'Research questionnaire',
+        p1:'Text and method', p2:'Result', aInput:'Analysis input', aResult:'Analysis result', aHistory:'Analysis history',
         methodLabel:'Analysis method', mAll:'Big Five with all three methods (recommended)', mLlm:'Big Five with ChatGPT (API)',
         mStyle:'Dominant writing pattern (offline model)', mTrained:'Big Five with locally trained model',
         privacy:'The text is sent to an API for analysis, finding a supporting quote, and translation when needed.',
         setupMsg:'To enable this method, set the official API URL and model name of your account in the .env file and reload the page.',
-        compareToggle:'🆚 Compare two texts (Person A vs Person B)',
+        compareToggle:'Compare two texts',
         inputLabel:'Input text (Persian)', inputLabelA:'Person A\u2019s text (Persian)', inputLabelB:'Person B\u2019s text (Persian)',
-        samplesLbl:'Samples:', s1:'🎉 Extraverted', s2:'🎯 Organized', s3:'🌊 Anxious', s4:'🎨 Curious', s5:'🧹 Clear',
+        samplesLbl:'Samples:', s1:'Extraverted', s2:'Organized', s3:'Anxious', s4:'Curious', s5:'Clear',
         sampleIntro:'Introverted', sampleFirm:'Reluctant to compromise', sampleAgree:'Cooperative',
         sampleUnplanned:'Disorganized', sampleCalm:'Even-tempered', sampleFamiliar:'Familiar experiences',
         ph:'Type or speak in Persian using the 🎙 button. The models are trained on Persian text.',
@@ -1405,14 +1175,14 @@
         trialCaveat:'Demo targets: at least 10 points higher in agreeableness and at most 8 points of change in extraversion. This test only describes behavior on these two examples.',
         adq:'Text adequacy: ', adq0:'nothing entered yet', adq1:'very short — low confidence', adq2:'short — acceptable, longer is better',
         adq3:'good — reliable estimate', adq4:'excellent — plenty of evidence',
-        saveLabel:'Save this analysis to local history (for PDF/CSV report)', submit:'🔍 Analyze text',
+        saveLabel:'Save this analysis to local history (for PDF/CSV report)', submit:'Analyze text',
         micTitle:'Voice dictation (Persian) — click to start/stop', micAria:'Voice dictation', ctrlHint:'Ctrl+Enter to analyze',
-        bIdle:'Hi! Type, dictate with 🎙, or try one of the samples.',
+        bIdle:'Type or dictate a text, or choose a sample.',
         bSample:'Sample loaded — press “Analyze text”.', bTextReady:'Text is ready — press “Analyze text”.',
-        bListening:'Listening... go ahead 👂', bMicDenied:'I can\u2019t access the microphone 😕 Please allow it in the browser.',
-        bThinking:'Analyzing your text... ⏳', bHappy:'Analysis done! 🎉 See the result panel.',
-        bError:'Something went wrong 😕 See the error in the result panel.',
-        bTalking:'Reading the summary aloud... 🔊', bCard:'Personality card saved 🖼', bNeedB:'Please enter Person B\u2019s text too.',
+        bListening:'Listening…', bMicDenied:'Allow microphone access in your browser to use dictation.',
+        bThinking:'Analyzing the text…', bHappy:'The analysis is ready.',
+        bError:'The analysis could not finish. See the result panel for details.',
+        bTalking:'Playing the summary.', bCard:'Personality card saved.', bNeedB:'Enter the second text as well.',
         speechNoVoice:'The browser has no English voice available. Reading the summary requires a voice for this language.',
         speechNoSynth:'This browser does not support reading aloud.', speechLoading:'Preparing the voice…',
         speechPlaying:'The summary is playing.', speechBlocked:'The browser blocked playback. Press Read summary again.',
@@ -1426,6 +1196,7 @@
         resultCueNote:'Reading of the text: {signal}',
         resultBehavior:'The model estimate suggests {signal}.',
         resultOutdated:'The analysis input changed. Select “Analyze text” for a new result.',
+        resultSameText:'The texts are identical, so only one analysis is shown.',
         resultNearReading:'The estimate for this trait is close to the reference sample average.',
         resultNearOverview:'The estimates for all five traits are close to their reference sample averages.',
         resultNearPartial:'The interpretable estimates are close to their reference sample averages. Some traits have no interpretable estimate.',
@@ -1497,7 +1268,7 @@
         llmRaw:'Text estimate before calibration: {score} out of 100',
         noRankedTraits:'In evaluation, this method could not meaningfully distinguish scores on any trait.',
         relUnit:' pts from mean',
-        actSpeak:'🔊 Read summary', actStop:'⏹ Stop', actCard:'🖼 Download personality card', actPrint:'🖨 Print result',
+        actSpeak:'Read summary', actStop:'Stop playback', actCard:'Download personality card', actPrint:'Print result',
         lvl_low:'Low confidence', lvl_medium:'Medium confidence', lvl_high:'High confidence',
         rankedTraits:'Rankable traits: {n} of 5.',
         traitFlat:'Fixed', traitFlatTip:'Calibration collapsed this trait to a constant: every text gets nearly the same score and only the mean is reported.',
@@ -1648,14 +1419,13 @@
     /* =====================================================
        دستیار (آدمک)
        ===================================================== */
-    const buddySvg = document.getElementById('buddySvg');
-    const bubble = document.getElementById('bubble');
+    const analysisFeedback = document.getElementById('analysisFeedback');
     let bubbleKey = 'bIdle';
     let busy = false, idleTimer = null;
     function setBuddy(state, key){
       clearTimeout(idleTimer);
-      buddySvg.setAttribute('data-state', state);
-      if (key) { bubbleKey = key; bubble.textContent = t(key); }
+      analysisFeedback.dataset.state = state;
+      if (key) { bubbleKey = key; analysisFeedback.textContent = t(key); }
     }
     function buddyIdleLater(ms){
       clearTimeout(idleTimer);
@@ -1930,7 +1700,7 @@
         browserMicActive = false;
         mic.setAttribute('aria-pressed', 'false');
         updateDictationActions();
-        if (!busy && buddySvg.getAttribute('data-state') === 'listening') {
+        if (!busy && analysisFeedback.dataset.state === 'listening') {
           setBuddy('idle', input.value ? 'bTextReady' : 'bIdle');
         }
       };
@@ -2804,11 +2574,12 @@
       return { group, message: heading ? heading + ': ' + message : message };
     }
 
-    function buildResult(data, second, printable = true, { texts = [], witnesses = [], onWrite = [], demo = false, snapshot } = {}){
+    function buildResult(data, second, printable = true, { texts = [], witnesses = [], onWrite = [], demo = false, sameText = false, snapshot } = {}){
       const section = el('section', 'plain-result');
       const matrix = data.mode === 'big_five_all' || second?.mode === 'big_five_all';
       const title = t(second ? 'hCmp' : matrix ? 'resultReport' : data.mode === 'writing_style' ? 'resultStyle' : 'resultTitle');
       section.append(el('h3', 'result-report-title', title));
+      if (sameText) section.append(el('p', 'note result-same-text', t('resultSameText')));
       if (snapshot) {
         const banner = el('aside', 'defense-offline');
         const date = new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeStyle: 'short' }).format(new Date(snapshot.created_at));
@@ -3329,9 +3100,9 @@
       };
     }
 
-    function showAnalysis(entries, texts, onWrite, demo = false){
+    function showAnalysis(entries, texts, onWrite, { demo, sameText }){
       const witnesses = [];
-      const render = () => buildResult(entries[0], entries[1], true, { texts, witnesses, onWrite, demo });
+      const render = () => buildResult(entries[0], entries[1], true, { texts, witnesses, onWrite, demo, sameText });
       showResult(render);
       if (demo) return;
       entries.forEach(async (entry, index) => {
@@ -3357,6 +3128,14 @@
       });
     }
 
+    function normalizeAnalysisText(text){
+      const letters = { 'ي': 'ی', 'ك': 'ک', 'ى': 'ی', 'ة': 'ه', 'ۀ': 'ه' };
+      return text.replace(/[يكىةۀ]/g, letter => letters[letter])
+        .replace(/[\u064b-\u065f\u0670\u200e\u200f]/g, '')
+        .replace(/[\u001c-\u001f\u200c\p{White_Space}]+/gu, ' ')
+        .replace(/^ | $/g, '');
+    }
+
     async function runAnalysis(){
       if (busy) return;
       if (micSession) { setStatus('stWaitRecording'); return; }
@@ -3364,6 +3143,8 @@
       const comparing = compareBox.checked;
       if (comparing && !input2.value.trim()) { setBuddy('error', 'bNeedB'); buddyIdleLater(5000); input2.focus(); return; }
       const texts = comparing ? [input.value, input2.value] : [input.value];
+      const sameText = comparing && normalizeAnalysisText(texts[0]) === normalizeAnalysisText(texts[1]);
+      const analysisTexts = sameText ? texts.slice(0, 1) : texts;
       const method = mode.value;
       const requestInput = { method, texts };
       const demo = comparing && method === 'big_five_all' && texts.every((value, index) => value.trim() === demoTexts[index]);
@@ -3379,12 +3160,12 @@
       let failed = false;
       try {
         setProgressStage(1);
-        const entries = await Promise.all(texts.map(text =>
+        const entries = await Promise.all(analysisTexts.map(text =>
           callPredict(text, method, !comparing && historyEnabled && saveBox.checked, controller.signal)));
         if (liveAnalysis !== controller || !isCurrentInput(requestInput)) return;
         setProgressStage(2);
-        showAnalysis(entries, texts, texts.map((text, index) =>
-          followupWriter(index ? input2 : input, text, method, comparing)), demo);
+        showAnalysis(entries, analysisTexts, analysisTexts.map((text, index) =>
+          followupWriter(index ? input2 : input, text, method, comparing)), { demo, sameText });
         analyzedInput = requestInput;
         if (entries[0].history_id) loadHistory();
       } catch (error) {
@@ -3431,8 +3212,7 @@
       document.getElementById('langLabel').textContent = lang === 'fa' ? 'EN' : 'فا';
       historySearch.placeholder = lang === 'fa' ? 'جست‌وجو در متن‌های ذخیره‌شده…' : 'Search saved texts…';
       commandSearch.placeholder = lang === 'fa' ? 'چه کاری انجام دهم؟' : 'What would you like to do?';
-      buddySvg.setAttribute('aria-label', lang === 'fa' ? 'دستیار' : 'Assistant');
-      bubble.textContent = t(bubbleKey);
+      analysisFeedback.textContent = t(bubbleKey);
       if (!setup.hidden) setup.textContent = t('setupMsg');
       setStatus(statusKey, statusExtra);
       applyCompareUI();

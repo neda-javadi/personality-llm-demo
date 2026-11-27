@@ -33,7 +33,7 @@ from personality_llm.config import MIN_PARTICIPANTS, SEED, settings
 from personality_llm.schema import (COMPARISON_DIR, DATASET_MODEL_DIR, PARSBERT_DIR,
                                     QUESTIONNAIRE_DIRS, QUESTIONNAIRE_MODEL_FILE, TRAITS)
 from personality_llm.text import normalize, persian_number
-from personality_llm.evaluation.metrics import (constant_baseline, evaluate, leave_one_out_baseline,
+from personality_llm.evaluation.metrics import (constant_baseline, evaluate,
                                                 leave_one_out_predictions, diagnose, skill_score,
                                                 skill_uncertainty, summary_line, uncertainty)
 from personality_llm.privacy import redact_contacts
@@ -215,8 +215,12 @@ def trained_loo_predictions(rows):
 def compare(rows, baseline_rows, methods, *, threshold=0.5, n_boot=2000):
     """Evaluate every method on the respondents that all methods can score."""
     available = {name: found for name, found in methods.items() if found}
-    common = [row for row in rows if all(row.participant_id in found for found in available.values())]
+    common_indices = [index for index, row in enumerate(rows)
+                      if all(row.participant_id in found for found in available.values())]
+    common = [rows[index] for index in common_indices]
     report = {"n_requested": len(rows), "n_compared": len(common), "methods": {},
+              "coverage": {name: len(found) for name, found in methods.items()},
+              "baseline_source": None,
               "unavailable": sorted(set(methods) - set(available))}
     if not common:
         return report
@@ -227,10 +231,15 @@ def compare(rows, baseline_rows, methods, *, threshold=0.5, n_boot=2000):
             np.array([row.scores for row in baseline_rows], float), truth, threshold)
         baseline_predictions = np.tile(np.array([row.scores for row in baseline_rows], float).mean(axis=0),
                                        (len(common), 1))
-    else:
+    elif len(rows) >= 2:
         report["baseline_source"] = "leave_one_out"
-        report["methods"]["constant_mean_baseline"] = leave_one_out_baseline(truth, threshold)
-        baseline_predictions = leave_one_out_predictions(truth) if len(common) >= 2 else None
+        baseline_predictions = leave_one_out_predictions([row.scores for row in rows])[common_indices]
+        baseline_result = evaluate(truth, baseline_predictions, threshold)
+        for entry in [baseline_result["mean"], *baseline_result["per_trait"].values()]:
+            entry["pearson"] = entry["spearman"] = entry["z_mae"] = None
+        report["methods"]["constant_mean_baseline"] = baseline_result
+    else:
+        baseline_predictions = None
     report["uncertainty"] = {}
     report["skill_vs_baseline"] = {}
     report["skill_uncertainty"] = {}
@@ -238,7 +247,8 @@ def compare(rows, baseline_rows, methods, *, threshold=0.5, n_boot=2000):
     if baseline_predictions is not None and len(common) >= 2:
         report["uncertainty"]["constant_mean_baseline"] = uncertainty(
             truth, baseline_predictions, n_boot=n_boot, with_correlation=False)
-    baseline_mae = report["methods"]["constant_mean_baseline"]["mean"]["mae"]
+    baseline_mae = (report["methods"]["constant_mean_baseline"]["mean"]["mae"]
+                    if baseline_predictions is not None else None)
     for name, found in available.items():
         predicted = np.array([found[row.participant_id] for row in common], float)
         report["methods"][name] = evaluate(truth, predicted, threshold)
@@ -287,16 +297,15 @@ def to_markdown(report, notes=()):
         if report.get("skill_uncertainty"):
             lines += ["", "## فاصلهٔ اطمینان skill و آزمون جایگشتی", "",
                       "skill مثبت یعنی خطای مربعی کمتر از baseline. بازهٔ اطمینان از بوت‌استرپ افراد و "
-                      "p یک‌طرفه از جایگشت پیش‌بینی‌ها میان افراد به‌دست آمده است؛ اگر کل بازه بالای صفر "
-                      "نباشد، برتری ادعاشده اثبات نشده است.",
+                      "p یک‌طرفه از جایگشت پیش‌بینی‌ها میان افراد به‌دست آمده است. این بازه از "
+                      "پیش‌بینی‌های موجود به دست می‌آید و عدم‌قطعیتِ آموزش مجدد را پوشش نمی‌دهد.",
                       "",
                       "این آزمون دربارهٔ «اطلاعات رتبه‌ای» است، نه دربارهٔ درستی مقیاس. سه حالت را جدا بخوانید:",
                       "",
-                      "1. p کوچک و بازهٔ skill بالای صفر: روش هم ترتیب درست می‌دهد و هم مقیاسش درست است.",
+                      "1. p کوچک و بازهٔ skill بالای صفر: شواهدی از ارتباط با ترتیب افراد و خطای کمتر در این نمونه.",
                       "2. p کوچک ولی بازهٔ skill زیر صفر: ترتیب پیش‌بینی اطلاعات دارد، اما مقیاسش جابه‌جاست "
                       "(مثل مدل انگلیسی که خروجی‌اش با مقیاس پرسش‌نامه هم‌تراز نیست)؛ کالیبراسیون لازم است.",
-                      "3. p نزدیک یک ولی بازهٔ skill بالای صفر: سود از نزدیک‌بودن سطح پیش‌بینی به میانگین "
-                      "می‌آید، نه از رتبه‌بندی افراد؛ چنین سودی نمی‌گوید چه کسی چه نمره‌ای دارد.",
+                      "3. بازهٔ skill بالای صفر بدون شواهد جایگشتی: کاهش خطا به‌تنهایی توان رتبه‌بندی افراد را نشان نمی‌دهد.",
                       "",
                       "ستون قابل‌رتبه‌بندی همان گیت پراکندگی ۰٫۱۰ است.", "",
                       "| method | trait | skill [CI] | p جایگشتی | p (Holm) | قابل‌رتبه‌بندی |",
@@ -308,13 +317,10 @@ def to_markdown(report, notes=()):
                                  f"{entry.get('skill_perm_p', '-')} | "
                                  f"{entry.get('skill_perm_p_holm', '-')} | "
                                  f"{'بله' if entry.get('rankable') else 'خیر'} |")
-            proven = [name for name, result in report["skill_uncertainty"].items()
-                      if result["mean"]["skill_ci"][0] > 0]
-            lines += ["", "**برتری اثبات‌شده (کف بازهٔ مهارت بالای صفر):** "
-                      + ("، ".join(f"`{name}`" for name in proven) if proven else "هیچ روشی") + "."]
-            if len(proven) == 1:
-                lines.append("یعنی در این نمونه فقط یک روش از حدس میانگین بهتر است و بقیهٔ اختلاف‌ها "
-                             "در محدودهٔ نویز نمونه‌گیری‌اند؛ همین یک مورد را نقل کنید.")
+            positive_intervals = [name for name, result in report["skill_uncertainty"].items()
+                                  if (result["mean"]["skill_ci"][0] or 0) > 0]
+            lines += ["", "**روش‌هایی که بازهٔ اکتشافی مهارت آن‌ها بالای صفر است:** "
+                      + ("، ".join(f"`{name}`" for name in positive_intervals) if positive_intervals else "هیچ روشی") + "."]
             passing = {name: [trait for trait in TRAITS
                               if (result["per_trait"][trait].get("skill_perm_p_holm") or 1) < 0.05]
                        for name, result in report["skill_uncertainty"].items()}
@@ -343,7 +349,8 @@ def to_markdown(report, notes=()):
                   "", f"n = {rel['n']}", "",
                   "| trait | α کرونباخ | α [CI 95%] | ω مک‌دونالد | سقف همبستگی (√α) |", "|---|---|---|---|---|"]
         for trait, entry in rel["per_trait"].items():
-            ceiling = round(entry["alpha"] ** 0.5, 4) if entry.get("alpha") else "-"
+            alpha = entry.get("alpha")
+            ceiling = round(alpha ** 0.5, 4) if alpha is not None and alpha >= 0 else "-"
             lines.append(f"| {trait} | {entry.get('alpha', '-')} | {entry.get('alpha_ci', '-')} | "
                          f"{entry.get('omega', '-')} | {ceiling} |")
         lines.append(f"| mean | {rel['mean'].get('alpha', '-')} | {rel['mean'].get('alpha_ci', '-')} | "
@@ -353,54 +360,87 @@ def to_markdown(report, notes=()):
     return "\n".join(lines) + "\n"
 
 
-def run(labeled=DEFAULT_LABELED, *, split="all", offline=False, cache_path=DEFAULT_CACHE,
-        model_path=DEFAULT_MODEL, output=DEFAULT_OUTPUT, analyze=None, trained_cv=True,
-        dataset_model_path=None, translate=None, repeats=1):
+def scored_predictions(labeled, *, split, offline, cache_path, model_path, analyze=None,
+                       trained_cv=True, dataset_model_path=None, translate=None, repeats=1, llm_model=None):
     rows, others, metadata = load_reference(labeled, split)
     if not rows:
         raise ValueError("برای بخش انتخاب‌شده شرکت‌کننده‌ای وجود ندارد.")
     llm, llm_status = llm_predictions(rows, cache_path=cache_path, offline=offline, analyze=analyze,
-                                      repeats=repeats)
+                                      repeats=repeats, model=llm_model)
     if split == "all" and trained_cv:
         trained, trained_status = trained_loo_predictions(rows)
+    elif split != "all" and trained_cv:
+        from personality_llm.training.bigfive import fit
+
+        groups, _ = read_participants(labeled)
+        development = [row for name, group in groups.items()
+                       if name not in {split, "test_reserved"} for row in group]
+        if len(development) >= 2:
+            fitted = fit([row.text for row in development], [row.scores for row in development])
+            values = np.clip(fitted.predict([row.text for row in rows]), 0, 1)
+            trained = {row.participant_id: list(scores) for row, scores in zip(rows, values)}
+            trained_status = {"available": True, "mode": "disjoint_fit",
+                              "n_train": len(development)}
+            others = development
+        else:
+            trained, trained_status = {}, {"available": False, "reason": "Insufficient development participants"}
+            others = development
     else:
         trained, trained_status = trained_predictions(rows, model_path)
+        if trained_status.get("available"):
+            trained_status["mode"] = "unverified_saved_model"
     methods = {"llm": llm, "trained_model": trained}
-    if split == "all" and len(llm) >= 3 and len(llm) == len(rows):
+    if split == "all" and len(llm) >= 4 and len(llm) == len(rows):
         from personality_llm.training.llm_calibration import leave_one_out as calibrated_loo
         calibrated = calibrated_loo([llm[row.participant_id] for row in rows],
                                     [row.scores for row in rows])
         methods["llm_calibrated"] = {row.participant_id: list(values)
                                      for row, values in zip(rows, calibrated)}
     if split == "all" and DEFAULT_PARSBERT_LOO.is_file():
-        stored = json.loads(DEFAULT_PARSBERT_LOO.read_text(encoding="utf-8"))
-        if all(row.participant_id in stored for row in rows):
-            methods["parsbert_loo"] = {row.participant_id: stored[row.participant_id] for row in rows}
+        stored = _read_cache(DEFAULT_PARSBERT_LOO)
+        if stored.get("labeled_sha256") == hashlib.sha256(Path(labeled).read_bytes()).hexdigest():
+            values = stored["predictions"]
+            if set(values) == {row.participant_id for row in rows}:
+                methods["parsbert_loo"] = values
     dataset_status = {"available": False, "reason": "not requested"}
     if dataset_model_path is not None:
         dataset, dataset_status = dataset_predictions(
             rows, model_path=dataset_model_path, cache_path=cache_path, offline=offline, translate=translate)
         methods["dataset_model"] = dataset
-        if split == "all" and len(dataset) == len(rows) and len(rows) >= 3:
+        if split == "all" and len(dataset) == len(rows) and len(rows) >= 4:
             from personality_llm.training.llm_calibration import leave_one_out as calibrated_loo
             calibrated = calibrated_loo([dataset[row.participant_id] for row in rows],
                                         [row.scores for row in rows])
             methods["dataset_calibrated"] = {row.participant_id: list(values)
                                              for row, values in zip(rows, calibrated)}
+    return rows, others, metadata, methods, (llm_status, trained_status, dataset_status)
+
+
+def run(labeled=DEFAULT_LABELED, *, split="all", offline=False, cache_path=DEFAULT_CACHE,
+        model_path=DEFAULT_MODEL, output=DEFAULT_OUTPUT, analyze=None, trained_cv=True,
+        dataset_model_path=None, translate=None, repeats=1):
+    rows, others, metadata, methods, statuses = scored_predictions(
+        labeled, split=split, offline=offline, cache_path=cache_path, model_path=model_path,
+        analyze=analyze, trained_cv=trained_cv, dataset_model_path=dataset_model_path,
+        translate=translate, repeats=repeats)
+    llm_status, trained_status, dataset_status = statuses
     report = compare(rows, others, methods)
     if split == "all":
         from personality_llm.evaluation.reliability import answers_from_export, reliability
         from personality_llm.survey.store import inventory
         questionnaire = inventory()
         export = Path(DEFAULT_EXPORT)
-        if export.is_file():
+        if export.is_file() and metadata["questionnaire_ids"] == [questionnaire["id"]]:
             try:
-                answers = answers_from_export(export, questionnaire)
+                answers = answers_from_export(export, questionnaire,
+                                              participant_ids={row.participant_id for row in rows})
             except (ValueError, OSError):
                 answers = []
-            if answers:
+            if len(answers) == len(rows):
                 report["reliability"] = reliability(answers, questionnaire["items"])
     report.update({"split": split, "questionnaire_ids": metadata["questionnaire_ids"],
+                   "labeled_sha256": hashlib.sha256(Path(labeled).read_bytes()).hexdigest(),
+                   "inference_scope": "exploratory",
                    "primary_metrics": list(PRIMARY), "secondary_metrics": list(SECONDARY),
                    "threshold": 0.5, "seed": SEED, "bootstrap_samples": 2000,
                    "permutations": 5000,
@@ -412,22 +452,26 @@ def run(labeled=DEFAULT_LABELED, *, split="all", offline=False, cache_path=DEFAU
     if report["baseline_source"] == "leave_one_out":
         notes.append("baseline میانگین ثابت به‌صورت leave-one-out محاسبه شده است (میانگین بقیهٔ افراد)؛ همبستگی آن تعریف‌نشده است.")
     notes.append("p-valueها برای پنج عامل با روش Holm اصلاح شده‌اند؛ فاصلهٔ اطمینان از ۲۰۰۰ بازنمونه‌گیری افراد و p جایگشتی از ۵۰۰۰ جایگشت یک‌طرفه (فقط همبستگی مثبت) به‌دست آمده است.")
+    if split == "all":
+        notes.append("بازه‌ها و p-valueها روی پیش‌بینی‌های ثابت محاسبه شده‌اند؛ برازش مدل در هر بازنمونه یا جایگشت تکرار نشده است. به‌دلیل اشتراک داده‌های آموزش بین چین‌های leave-one-out، این مقادیر صرفاً اکتشافی‌اند و آزمون تأییدی فرضیه نیستند.")
     notes.append("skill = 1 − MSE_model/MSE_baseline. در حالت leave-one-out، baseline و پیش‌بینی‌هایی که به میانگین نزدیک‌اند با truth همبستگی منفی شدید و مصنوعی می‌گیرند؛ چنین p-valueهای دوطرفه معنادار نیستند و ستون diagnosis آن‌ها را «همبستگی منفی مصنوعی» می‌نامد.")
     notes.append("همبستگی فقط وقتی گزارش می‌شود که انحراف معیار پیش‌بینی دست‌کم ۰٫۱۰ انحراف معیار نمرات واقعی باشد؛ برای پیش‌بینی ثابت، همبستگی null می‌ماند و تعداد ویژگی‌های قابل‌رتبه‌بندی در mean.ranked_traits می‌آید.")
     if llm_status.get("repeats", 1) > 1:
-        notes.append(f"LLM برای هر متن {llm_status['repeats']} بار فراخوانی و میانگین نمرات استفاده شده؛ میانگین انحراف معیار بین تکرارها در llm_status.mean_sd_across_repeats آمده است.")
+        notes.append(f"برای LLM حداکثر {llm_status['repeats']} تکرار درخواست شده؛ در حالت آفلاین، میانگین تکرارهای موجود استفاده می‌شود. پراکندگی در llm_status.mean_sd_across_repeats آمده است.")
     else:
         notes.append("LLM برای هر متن فقط یک بار فراخوانی شده؛ پراکندگی تصادفی خروجی مدل زبانی سنجیده نشده است (از --repeats استفاده کنید).")
     if "llm_calibrated" in methods:
-        notes.append("llm_calibrated: نمرات خام LLM با یک خط هموارشدهٔ تک‌بعدی به مقیاس پرسش‌نامه نگاشت شده و با leave-one-out ارزیابی شده است (برای هر فرد، کالیبراسیون روی بقیهٔ افراد).")
+        notes.append("llm_calibrated: برای هر فرد، شیب و هر دو میانگین واسنجی فقط روی بقیهٔ شرکت‌کنندگان برازش شده‌اند.")
     if "dataset_calibrated" in methods:
-        notes.append("dataset_calibrated: همان نمرات خام مدل انگلیسی، پس از هم‌ترازی مقیاس با یک خط هموارشدهٔ تک‌بعدی و ارزیابی leave-one-out. بهبود MAE آن اصلاح مقیاس است، نه قدرت تفکیک بیشتر؛ بازهٔ اطمینان بوت‌استرپ واریانس خودِ برازش کالیبراسیون را لحاظ نمی‌کند، پس باریکی بازه را برتری قوی تفسیر نکنید.")
+        notes.append("dataset_calibrated: نمرات خام مدل انگلیسی پس از واسنجیِ کاملاً خارج از آموزش برای هر فرد. کاهش MAE به‌تنهایی نشانهٔ تفکیک بهتر افراد نیست؛ بوت‌استرپِ پیش‌بینی‌ها عدم‌قطعیتِ برازش دوبارهٔ واسنجی را پوشش نمی‌دهد.")
     if "parsbert_loo" in methods:
         notes.append("parsbert_loo: بردارهای ParsBERT فارسی (بدون ترجمه، بدون fine-tune کامل) با Ridge روی پاسخ‌های پرسش‌نامه و ارزیابی leave-one-out.")
     if trained_status.get("mode") == "leave_one_out_cv":
         notes.append("مدل آموزش‌دیده با leave-one-out ارزیابی شده است: برای هر فرد، مدل روی بقیهٔ افراد آموزش دیده و همان فرد را پیش‌بینی کرده است (بدون نشت داده).")
-    elif trained_status.get("available") and split != "test_reserved":
-        notes.append("مدل آموزش‌دیده ممکن است همین افراد را دیده باشد؛ برای نتیجهٔ نهایی split=test_reserved را بزنید.")
+    elif trained_status.get("mode") == "disjoint_fit":
+        notes.append("مدل محلی و خط مبنا فقط بر شرکت‌کنندگان بخش توسعه خارج از بخش انتخاب‌شده برازش شدند؛ این تقسیم به‌تنهایی آزمون مستقل گردآوری‌شده نیست.")
+    elif trained_status.get("mode") == "unverified_saved_model":
+        notes.append("جدایی داده‌های آموزش مدل ذخیره‌شده قابل‌اثبات نیست؛ این سطر را فقط به‌عنوان نتیجهٔ اکتشافی بخوانید.")
     report["notes"] = notes
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)

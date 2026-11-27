@@ -147,29 +147,36 @@ def read_participants(path, *, allow_extra_origins=False, with_meta=False,
     if not rows and audit["rows_read"] == 0:
         raise LabelDataError(f"{path}: فایل برچسب خالی است")
     groups = {key: [] for key in ("train", "validation", "test_reserved")}
-    seen, origins, questionnaire_ids = set(), Counter(), set()
+    seen, seen_texts, origins, questionnaire_ids = set(), set(), Counter(), set()
     with Path(path).open(encoding="utf-8-sig", newline="") as file:
         reader = csv.DictReader(file)
         if "participant_id" not in (reader.fieldnames or []):
             raise LabelDataError(f"{path}: ستون participant_id لازم است")
         for raw in reader:
             text = normalize(raw.get("text") or "")
-            if text not in rows:
+            if text not in rows or _scores(raw) is None:
                 continue
             participant_id = (raw.get("participant_id") or "").strip()
             if not participant_id:
                 raise LabelDataError("شناسهٔ شرکت‌کننده موجود نیست.")
             if participant_id in seen:
                 raise LabelDataError(f"شناسهٔ تکراری شرکت‌کننده: {participant_id}")
+            if text in seen_texts:
+                raise LabelDataError("متن یکسان برای چند شرکت‌کننده وارد شده است.")
             record = rows[text]
-            origin = raw.get("label_origin") or record.origin
+            origin = (raw.get("label_origin") or "").strip() or record.origin
+            if origin not in ({"survey", "reference"} if allow_extra_origins else {"survey"}):
+                raise LabelDataError("جدول ارزیابی فقط برچسب انسانی از منبع مجاز را می‌پذیرد.")
+            questionnaire_id = (raw.get("questionnaire_id") or "").strip()
+            if not questionnaire_id:
+                raise LabelDataError("نسخهٔ پرسش‌نامه برای همهٔ شرکت‌کنندگان لازم است.")
             seen.add(participant_id)
+            seen_texts.add(text)
             origins[origin] += 1
-            if raw.get("questionnaire_id"):
-                questionnaire_ids.add(raw["questionnaire_id"])
+            questionnaire_ids.add(questionnaire_id)
             groups[partition(participant_id)].append(
-                ParticipantRow(text, record.scores, participant_id, origin, record.source,
-                               (raw.get("questionnaire_id") or "").strip()))
+                ParticipantRow(text, record.scores, participant_id, origin,
+                               (raw.get("source") or "").strip() or record.source, questionnaire_id))
     if not questionnaire_ids:
         raise LabelDataError(f"{path}: ستون questionnaire_id لازم است")
     if len(questionnaire_ids) != 1 and not allow_extra_origins:

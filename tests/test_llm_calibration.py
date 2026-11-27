@@ -37,6 +37,15 @@ class CalibrationTests(unittest.TestCase):
         result = llm_calibration.leave_one_out(rng.random((6, 5)), rng.random((6, 5)))
         self.assertEqual(result.shape, (6, 5))
 
+    def test_held_out_target_cannot_change_its_own_calibrated_prediction(self):
+        raw = np.repeat(np.linspace(0.2, 0.5, 6)[:, None], 5, axis=1)
+        truth = raw + 0.1
+        before = llm_calibration.leave_one_out(raw, truth)
+        truth[2] += 0.25
+        after = llm_calibration.leave_one_out(raw, truth)
+        np.testing.assert_allclose(before[2], after[2])
+        self.assertGreater(np.max(np.abs(before[3] - after[3])), 0.01)
+
     def test_llm_scores_use_calibration_file_when_present(self):
         result = {key: 0.2 for key in TRAITS}
         params = {"traits": {key: {"raw_mean": 0.2, "truth_mean": 0.7, "slope": 0.0} for key in TRAITS}}

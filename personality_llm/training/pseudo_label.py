@@ -36,7 +36,7 @@ def kamtera_questions(path, limit):
                     if not buffer:
                         break
                     if buffer[0] != "[":
-                        raise ValueError("Kamtera.json باید آرایهٔ JSON باشد.")
+                        raise ValueError("فایل کامترا باید آرایهٔ JSON باشد.")
                     started, buffer = True, buffer[1:]
                     continue
                 buffer = buffer.lstrip(" \r\n\t,")
@@ -63,7 +63,7 @@ def kamtera_questions(path, limit):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", help="GapGPT model ID; defaults to GAPGPT_MODEL")
-    parser.add_argument("--input", type=Path, default=PROJECT_ROOT / "data/raw/kamtera/Kamtera.json")
+    parser.add_argument("--input", type=Path, default=PROJECT_ROOT / "data/raw/kamtera/dadrah_dataset1.json")
     parser.add_argument("--output", type=Path, default=PROJECT_ROOT / "data/processed/pseudo_bigfive.csv")
     parser.add_argument("--limit", type=int, default=20)
     parser.add_argument("--min-confidence", type=float, default=MIN_CONFIDENCE,

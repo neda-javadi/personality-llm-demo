@@ -242,7 +242,7 @@ class CompareMethodsTests(unittest.TestCase):
         self.assertIn("z_mae", markdown)
         self.assertIn("skill", markdown)
 
-    def test_markdown_states_which_methods_beat_the_baseline_for_sure(self):
+    def test_markdown_labels_positive_pilot_intervals_as_exploratory(self):
         with tempfile.TemporaryDirectory() as directory:
             labeled = Path(directory) / "labeled.csv"
             _write_labeled(labeled, 20)
@@ -253,13 +253,14 @@ class CompareMethodsTests(unittest.TestCase):
                                 analyze=lambda text: {trait: 0.5 for trait in TRAITS})
             markdown = (output / "comparison.md").read_text(encoding="utf-8")
             report = json.loads((output / "comparison.json").read_text(encoding="utf-8"))
-        self.assertIn("برتری اثبات‌شده", markdown)
+        self.assertIn("بازهٔ اکتشافی مهارت", markdown)
+        self.assertNotIn("برتری اثبات‌شده", markdown)
         self.assertIn("اثر انتخاب", markdown)
         self.assertIn("skill_uncertainty", report)
-        proven = [name for name, entry in report["skill_uncertainty"].items()
-                  if entry["mean"]["skill_ci"][0] > 0]
-        if proven:
-            self.assertIn(proven[0], markdown)
+        positive = [name for name, entry in report["skill_uncertainty"].items()
+                    if (entry["mean"]["skill_ci"][0] or 0) > 0]
+        if positive:
+            self.assertIn(positive[0], markdown)
         else:
             self.assertIn("هیچ روشی", markdown)
 
@@ -362,6 +363,30 @@ class CompareMethodsTests(unittest.TestCase):
                                          analyze=lambda text: {trait: 0.4 for trait in TRAITS})
             self.assertEqual(report["trained_status"]["mode"], "leave_one_out_cv")
             self.assertIn("trained_model", report["methods"])
+
+    def test_reserved_split_refits_instead_of_scoring_with_saved_model(self):
+        with tempfile.TemporaryDirectory() as directory:
+            labeled = Path(directory) / "labeled.csv"
+            _write_labeled(labeled, 60)
+            saved = Path(directory) / "saved.joblib"
+            saved.write_bytes(b"not a real model")
+            rows, train, _, methods, (_, status, _) = compare_methods.scored_predictions(
+                labeled, split="test_reserved", offline=True, cache_path=Path(directory) / "cache.json",
+                model_path=saved)
+            self.assertTrue(rows)
+            self.assertEqual(status["mode"], "disjoint_fit")
+            self.assertTrue({row.participant_id for row in rows}.isdisjoint(row.participant_id for row in train))
+            self.assertEqual(set(methods["trained_model"]), {row.participant_id for row in rows})
+
+    def test_single_shared_prediction_uses_other_respondents_for_baseline(self):
+        with tempfile.TemporaryDirectory() as directory:
+            labeled = Path(directory) / "labeled.csv"
+            _write_labeled(labeled, 8)
+            rows, _, _ = compare_methods.load_reference(labeled)
+            report = compare_methods.compare(rows, [], {"one": {rows[0].participant_id: rows[0].scores}})
+            self.assertEqual(report["n_compared"], 1)
+            self.assertEqual(report["baseline_source"], "leave_one_out")
+            self.assertIn("constant_mean_baseline", report["methods"])
 
     def test_dataset_method_is_compared_with_translated_text(self):
         import joblib
