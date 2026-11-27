@@ -174,8 +174,8 @@
   select option{ background:var(--surface-solid); color:var(--text); }
   select option:disabled{ color:var(--muted); }
 
-  #privacy, #setup{ font-size:.83rem; color:var(--muted); margin:6px 0 20px; }
-  #setup{ color:var(--accent-strong); }
+  #privacy, #setup, #trainedSetup{ font-size:.83rem; color:var(--muted); margin:6px 0 20px; }
+  #setup, #trainedSetup{ color:var(--accent-strong); }
 
   /* sample chips */
   .samples{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 12px; }
@@ -749,6 +749,7 @@
           </select>
           <p id="privacy" data-i18n="privacy">در این حالت، متن واردشده برای تحلیل (و ترجمه برای مدل دیتاست) به API ارسال می‌شود.</p>
           <p id="setup" hidden></p>
+          <p id="trainedSetup" data-i18n="trainedSetup" hidden>فایل مدل فارسی پنج عامل روی این سرور پیدا نشد. برای اجرای آفلاین، نسخهٔ محلی پروژه را با فایل مدل باز کنید.</p>
 
           <label class="check"><input type="checkbox" id="compareBox"><span data-i18n="compareToggle">مقایسهٔ دو متن</span></label>
 
@@ -896,6 +897,7 @@
         mStyle:'الگوی غالب بیان (مدل آفلاین)', mTrained:'پنج عامل شخصیت با مدل آموزش‌دیده محلی',
         privacy:'متن برای تحلیل، یافتن شاهد متنی و در صورت نیاز ترجمه، به API ارسال می‌شود.',
         setupMsg:'تحلیل آنلاین تنظیم نشده است. روش «الگوی غالب بیان» بدون کلید API اجرا می‌شود.',
+        trainedSetup:'فایل مدل فارسی پنج عامل روی این سرور پیدا نشد. برای اجرای آفلاین، نسخهٔ محلی پروژه را با فایل مدل باز کنید.',
         compareToggle:'مقایسهٔ دو متن',
         inputLabel:'متن ورودی', inputLabelA:'متن فرد الف', inputLabelB:'متن فرد ب',
         samplesLbl:'نمونه‌ها:', s1:'برون‌گرا', s2:'منظم', s3:'مضطرب', s4:'کنجکاو', s5:'پاک‌کردن',
@@ -1064,6 +1066,7 @@
         mStyle:'Dominant writing pattern (offline model)', mTrained:'Big Five with locally trained model',
         privacy:'The text is sent to an API for analysis, finding a supporting quote, and translation when needed.',
         setupMsg:'Online analysis is not configured. The dominant writing pattern works without an API key.',
+        trainedSetup:'This server could not find the Persian Big Five model. For offline analysis, run the local project with the model file.',
         compareToggle:'Compare two texts',
         inputLabel:'Input text (Persian)', inputLabelA:'Person A\u2019s text (Persian)', inputLabelB:'Person B\u2019s text (Persian)',
         samplesLbl:'Samples:', s1:'Extraverted', s2:'Organized', s3:'Anxious', s4:'Curious', s5:'Clear',
@@ -2615,6 +2618,7 @@
         setup.textContent = t('setupMsg');
       }
       mode.querySelector('[value="big_five_trained"]').disabled = !state.trained_available;
+      document.getElementById('trainedSetup').hidden = Boolean(state.trained_available);
       mode.dispatchEvent(new Event('change'));
       historyEnabled = Boolean(state.history_enabled);
       saveRow.hidden = !historyEnabled;

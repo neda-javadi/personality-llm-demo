@@ -21,7 +21,7 @@ from personality_llm.survey import store
 
 WEB_ROOT = Path(__file__).resolve().parent
 PROJECT_ROOT = WEB_ROOT.parents[1]
-MODEL_DIR = Path(os.environ.get("SURVEY_MODEL_DIR", PROJECT_ROOT / "models"))
+MODEL_DIR = PROJECT_ROOT / (os.environ.get("SURVEY_MODEL_DIR") or "models")
 _train_event = threading.Event()
 _train_lock = threading.Lock()
 _model_lock = threading.Lock()
