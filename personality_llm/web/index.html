@@ -85,8 +85,6 @@
   }
   .tbtn:hover{ background:var(--surface-2); border-color:var(--accent); }
   .tbtn[aria-pressed="true"]{ background:var(--surface-2); color:var(--accent-strong); border-color:var(--accent); }
-  #liteBtn::before{ content:''; width:.55rem; height:.55rem; border:1px solid currentColor; border-radius:50%; }
-  #liteBtn[aria-pressed="true"]::before{ background:currentColor; }
   .theme-toggle{
     display:inline-flex; align-items:center; gap:4px;
     background:var(--surface); border:1px solid var(--border-strong); border-radius:7px; padding:2px;
@@ -551,33 +549,9 @@
     .adequacy{ flex-wrap:wrap; }
   }
 
-  /* ---- presentation mode ---- */
-  body.present{ font-size:19px; }
-  :root[data-theme="dark"] body.present{ --muted:#dccbd6; --border-strong:rgba(255,255,255,.26); }
-  :root[data-theme="light"] body.present{ --muted:#4e3646; --border-strong:rgba(120,60,95,.4); }
-  body.present #historyPanel,
-  body.present #micHint, body.present .hint, body.present .samples .lbl{ display:none!important; }
-  body.present .console > .panel:nth-child(2){ position:static; max-height:none; overflow:visible; }
-  body.present .trait-head{ font-size:1.1rem; }
-  body.present .radar{ max-width:480px; }
-  body.present .radar text{ font-size:12.5px; }
-  body.present h1{ font-size:clamp(2rem, 6vw, 3.4rem); }
-  body.present .persona .name{ font-size:1.9rem; }
-  body.present .disclaimer{ font-size:.9rem; }
-
-  /* ---- lite mode ---- */
-  body.lite *, body.lite *::before, body.lite *::after{
-    backdrop-filter:none!important; -webkit-backdrop-filter:none!important;
-    animation:none!important; transition:none!important;
-  }
-  body.lite .panel, body.lite .page-hero{ background:var(--surface-solid); box-shadow:none; }
-  body.lite button.primary{ background:var(--accent); }
-  html:has(body.lite){ scroll-behavior:auto; }
-
   @media (prefers-reduced-motion: reduce){
     html{ scroll-behavior:auto; }
-    #result > *, .radar .shape, button.mic[aria-pressed="true"], .persona .big, .sk{ animation:none!important; }
-    .gauge-fill, .marker, button.primary, .meter i{ transition:none; }
+    *, *::before, *::after{ animation:none!important; transition:none!important; }
   }
 
   /* ---- print ---- */
@@ -652,26 +626,7 @@
   }
 
 
-  /* ---- thesis defense presentation & research panels ---- */
-  .defense-bar{position:sticky;top:8px;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 18px;padding:12px 14px;border:1px solid var(--border-strong);border-radius:16px;background:var(--surface-solid);box-shadow:0 12px 36px rgba(0,0,0,.18)}
-  .defense-bar-title{font-weight:800;white-space:nowrap}
-  .defense-steps{display:flex;gap:6px;flex-wrap:wrap}
-  .defense-step{font:inherit;font-size:.78rem;padding:7px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);cursor:pointer}
-  .defense-step.is-active{background:var(--accent);color:var(--on-accent);border-color:transparent}
-  .defense-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
-  .defense-console{margin:0 0 18px;padding:16px;border:1px solid var(--border-strong);border-radius:16px;background:var(--surface-solid);box-shadow:0 8px 24px rgba(0,0,0,.12)}
-  .defense-console-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
-  .defense-console h2{margin:0;font-size:1rem}
-  .defense-console p{margin:6px 0;color:var(--muted);font-size:.8rem;line-height:1.8}
-  .defense-console,#result{scroll-margin-top:116px}
-  .defense-check-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:12px 0}
-  .defense-check{padding:10px;border:1px solid var(--border);border-radius:11px;background:var(--surface-2)}
-  .defense-check strong{display:block;font-size:.82rem}
-  .defense-check small{display:block;margin-top:4px;color:var(--muted);font-size:.7rem;line-height:1.6}
-  .defense-check[data-state="ok"]{border-color:#3bb273}
-  .defense-check[data-state="warn"]{border-color:#d9a441}
-  .defense-check[data-state="pending"]{opacity:.72}
-  .defense-console audio{width:min(100%,350px);margin-top:8px}
+  /* ---- comparison sample & research panels ---- */
   .defense-offline{margin-block:12px;padding:11px 13px;border-inline-start:4px solid #d9a441;border-radius:8px;background:var(--surface-2);font-size:.8rem;line-height:1.8}
   .defense-offline p{margin:4px 0 0}
   .defense-offline-text{white-space:pre-wrap}
@@ -708,16 +663,13 @@
   .evaluation-metric{padding:10px;text-align:center;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
   .evaluation-metric b{display:block;font-size:1.05rem}
   .evaluation-metric small{color:var(--muted);font-size:.7rem}
-  body.present .research-architecture{scroll-margin-top:100px}
-  body.present .defense-report,body.present .defense-method-card,body.present .evaluation-panel{break-inside:avoid}
   @media(max-width:850px){.architecture-flow{grid-template-columns:repeat(2,minmax(0,1fr))}.architecture-node:not(:last-child)::after{display:none}.defense-method-grid{grid-template-columns:1fr 1fr}}
-  @media(max-width:560px){.defense-bar{position:relative;top:auto}.defense-bar-title{width:100%}.defense-steps{display:grid;grid-template-columns:1fr 1fr;width:100%}.defense-step{min-height:42px}.architecture-flow{grid-template-columns:1fr}.architecture-node{min-height:92px}.defense-method-grid{grid-template-columns:1fr}.defense-report-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.evaluation-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.research-architecture>summary{align-items:flex-start;flex-direction:column}}
-  @media(prefers-reduced-motion:reduce){.defense-step,.architecture-node{transition:none!important}}
-  @media print{.defense-bar,.defense-console,.research-architecture>summary{display:none!important}.research-architecture{display:block!important}.research-architecture:not([open])>.architecture-content{display:block!important}}
+  @media(max-width:560px){.architecture-flow{grid-template-columns:1fr}.architecture-node{min-height:92px}.defense-method-grid{grid-template-columns:1fr}.defense-report-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.evaluation-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.research-architecture>summary{align-items:flex-start;flex-direction:column}}
+  @media print{.research-architecture>summary{display:none!important}.research-architecture{display:block!important}.research-architecture:not([open])>.architecture-content{display:block!important}}
 
 
   .research-architecture,.console,#result,header,#form{scroll-margin-top:96px}
-  .defense-step:focus-visible,.defense-bar button:focus-visible,.research-architecture summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+  .research-architecture summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 
 </style>
 </head>
@@ -730,8 +682,6 @@
       <div class="toolbar">
         <button type="button" class="tbtn command-trigger" id="commandBtn" aria-haspopup="dialog" aria-controls="commandPalette"><span data-i18n="quickActions">دسترسی سریع</span> <kbd aria-hidden="true">Ctrl K</kbd></button>
         <button type="button" class="tbtn" id="langBtn" data-i18n-title="tLang" title="تغییر زبان رابط"><span id="langLabel">EN</span></button>
-        <button type="button" class="tbtn" id="presentBtn" aria-pressed="false" data-i18n-title="tPresentTip" title=""><span data-i18n="tPresent">حالت ارائه</span></button>
-        <button type="button" class="tbtn" id="liteBtn" aria-pressed="false" data-i18n-title="tLiteTip" title=""><span data-i18n="tLite">حالت سبک</span></button>
         <div class="theme-toggle" role="group" data-i18n-aria="tTheme" aria-label="انتخاب حالت نمایش">
           <button type="button" id="lightBtn" aria-pressed="false" data-i18n-title="tLight" title="حالت روز">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8l1.8-1.8M18 6l1.8-1.8"/></svg>
@@ -747,7 +697,7 @@
       <div class="hero-copy">
         <p class="eyebrow-free" data-i18n="eyebrow">هوش مصنوعی و رباتیک</p>
         <h1 data-i18n="h1">آزمایشگاه تحلیل شخصیت فارسی</h1>
-        <p data-i18n="lead">یک متن فارسی وارد کنید تا برآورد مدل از پنج عامل شخصیت یا الگوی بیان را ببینید. برای مقایسه، می‌توانید متن دوم را هم وارد کنید.</p>
+        <p data-i18n="lead">. متن فارسی وارد کنید تا برآورد مدل از پنج عامل شخصیت یا الگوی بیان را ببینید</p>
         <a class="hero-link" href="/survey" data-i18n="surveyLink">پرسش‌نامهٔ پژوهش</a>
       </div>
       <svg class="hero-art" viewBox="0 0 240 184" aria-hidden="true" focusable="false">
@@ -772,37 +722,6 @@
       </svg>
     </header>
 
-
-    <section id="defenseBar" class="defense-bar" role="toolbar" aria-label="راهنمای ارائه" hidden>
-      <div class="defense-bar-title" data-fa="مسیر دموی دفاع" data-en="Thesis defense walkthrough">مسیر دموی دفاع</div>
-      <nav class="defense-steps" aria-label="مراحل ارائه">
-        <button type="button" class="defense-step is-active" data-defense-step="0" data-fa="۱. معرفی" data-en="1. Overview">۱. معرفی</button>
-        <button type="button" class="defense-step" data-defense-step="1" data-fa="۲. معماری روش" data-en="2. Method">۲. معماری روش</button>
-        <button type="button" class="defense-step" data-defense-step="2" data-fa="۳. اجرای تحلیل" data-en="3. Live demo">۳. اجرای تحلیل</button>
-        <button type="button" class="defense-step" data-defense-step="3" data-fa="۴. نتایج" data-en="4. Results">۴. نتایج</button>
-      </nav>
-      <div class="defense-actions">
-        <button type="button" class="tbtn" id="defenseReadinessBtn" data-i18n="defenseReadinessBtn">بررسی آمادگی</button>
-        <button type="button" class="tbtn" id="defenseOfflineBtn" data-i18n="defenseOfflineBtn">دموی آفلاین</button>
-      </div>
-      <button type="button" id="defenseExit" class="tbtn" data-fa="خروج از ارائه ✕" data-en="Exit presentation ✕">خروج از ارائه ✕</button>
-    </section>
-
-    <section id="defenseConsole" class="defense-console" aria-labelledby="defenseConsoleTitle" hidden>
-      <div class="defense-console-head">
-        <div>
-          <h2 id="defenseConsoleTitle" data-i18n="defenseConsoleTitle">آمادگی دفاع</h2>
-          <p data-i18n="defenseConsoleIntro">این آزمون از متن و صدای نمونه استفاده می‌کند و از سهمیهٔ API کم می‌کند.</p>
-        </div>
-        <div class="defense-actions">
-          <button type="button" class="small" id="defenseRefreshBtn" data-i18n="defenseRefreshBtn">آزمون تحلیل و صدا</button>
-          <button type="button" class="small" id="defenseMicBtn" data-i18n="defenseMicBtn">آزمون میکروفون</button>
-        </div>
-      </div>
-      <div id="defenseChecks" class="defense-check-grid" role="status"></div>
-      <audio id="defenseAudio" controls hidden data-i18n-aria="defenseAudioLabel" aria-label="پخش صدای نمونهٔ فارسی"></audio>
-      <p id="defenseReadinessStatus" class="defense-offline"></p>
-    </section>
 
     <details id="researchArchitecture" class="research-architecture">
       <summary>
@@ -975,22 +894,9 @@
       fa: {
         name:'ندا جوادی', brandSub:'پژوهش کارشناسی ارشد', quickActions:'دسترسی سریع', role:'دانشجوی کارشناسی‌ ارشد هوش مصنوعی و رباتیک',
         thesis:'پیش‌بینی شخصیت کاربران فارسی‌زبان با رویکرد نیمه‌نظارتی مبتنی بر مدل‌های زبانی بزرگ',
-        tLang:'تغییر زبان رابط', tPresent:'حالت ارائه', tPresentTip:'فونت بزرگ‌تر و حذف بخش‌های اضافه برای نمایش روی پروژکتور (Esc برای خروج)',
-        tLite:'حالت سبک', tLiteTip:'نمایش صفحه بدون حرکت و سایهٔ پنل‌ها', tTheme:'انتخاب حالت نمایش', tLight:'حالت روز', tDark:'حالت شب',
-        defenseReadinessBtn:'بررسی آمادگی', defenseOfflineBtn:'دموی آفلاین', defenseConsoleTitle:'آمادگی دفاع',
-        defenseConsoleIntro:'این آزمون از متن و صدای ساختگی استفاده می‌کند و از سهمیهٔ API کم می‌کند. آزمون میکروفون صدای شما را ارسال یا ذخیره نمی‌کند.',
-        defenseRefreshBtn:'آزمون تحلیل و صدا', defenseMicBtn:'آزمون میکروفون', defenseAudioLabel:'پخش صدای نمونهٔ فارسی',
-        defenseServer:'سرور محلی', defenseAnalysis:'تحلیل سه‌روش', defenseRead:'خواندن فارسی', defenseDictation:'دیکتهٔ فارسی', defenseMic:'میکروفون',
-        defenseUnchecked:'هنوز آزموده نشده', defensePending:'در حال آزمون…', defenseConnected:'سرور پاسخ داد.', defenseNoServer:'سرور پاسخ نداد.',
-        defenseAnalysisOK:'هر سه روش برای متن نمونه خروجی دادند.', defenseAnalysisPartial:'این روش‌ها خروجی ندادند: {methods}.',
-        defenseAnalysisFail:'تحلیل نمونه انجام نشد.', defenseAnalysisConfig:'API تحلیل تنظیم یا فعال نیست.',
-        defenseReadOK:'فایل صوتی ساخته شد؛ پخش را امتحان کن.', defensePlayed:'پخش صدای نمونه آغاز شد.',
-        defenseReadFail:'ساخت یا پخش صدای نمونه ناموفق بود.', defenseSpeechConfig:'سرویس صوتی تنظیم یا فعال نیست.',
-        defenseDictationOK:'مدل جملهٔ آزمایشی را درست برگرداند.', defenseDictationMismatch:'مدل نوشت: «{text}». با جملهٔ «{expected}» فرق دارد.',
-        defenseDictationFail:'تبدیل صدای نمونه به متن انجام نشد.',
-        defenseMicOK:'مرورگر توانست صدای آزمایشی را ضبط کند.', defenseMicUnsupported:'ضبط در این مرورگر یا نشانی در دسترس نیست.',
-        defenseMicDenied:'برای آزمون، اجازهٔ میکروفون را در Chrome بررسی کن.', defenseMicFail:'ضبط آزمایشی انجام نشد.',
-        defenseOfflineReady:'گزارش آفلاین همراه همین صفحه آماده است.', defenseOfflineMissing:'گزارش آفلاین در این نسخه بارگذاری نشد.',
+        tLang:'تغییر زبان رابط', tTheme:'انتخاب حالت نمایش', tLight:'حالت روز', tDark:'حالت شب',
+        defenseOfflineBtn:'دموی آفلاین',
+        defenseAnalysisFail:'تحلیل نمونه انجام نشد.',
         defenseOfflineLabel:'نتیجهٔ از پیش اجراشده · دموی آفلاین', defenseOfflineMeta:'زمان ثبت: {date} · مدل زبانی: {model}',
         defenseOfflineNote:'این گزارش از اجرای قبلی مدل‌ها روی دو متن ساختگی می‌آید. برای متن‌های جدید، اجرای آنلاین لازم است.',
         defenseShowText:'دیدن متن نمونه', defenseOfferOffline:'اگر اینترنت یا API در دسترس نیست، گزارش از پیش اجراشده را باز کن.',
@@ -1163,22 +1069,9 @@
       en: {
         name:'Neda Javadi', brandSub:'Master’s research', quickActions:'Quick actions', role:'M.Sc. student in Artificial Intelligence & Robotics',
         thesis:'Predicting the personality of Persian-speaking users with a semi-supervised, LLM-based approach',
-        tLang:'Switch interface language', tPresent:'Presentation', tPresentTip:'Larger fonts and fewer elements for projectors (Esc to exit)',
-        tLite:'Lite mode', tLiteTip:'Turn off motion and panel shadows', tTheme:'Display mode', tLight:'Light mode', tDark:'Dark mode',
-        defenseReadinessBtn:'Check readiness', defenseOfflineBtn:'Offline demo', defenseConsoleTitle:'Defense readiness',
-        defenseConsoleIntro:'This check sends synthetic text and audio and uses API quota. The microphone test does not send or save your recording.',
-        defenseRefreshBtn:'Test analysis and audio', defenseMicBtn:'Test microphone', defenseAudioLabel:'Play the Persian audio sample',
-        defenseServer:'Local server', defenseAnalysis:'Three-method analysis', defenseRead:'Persian playback', defenseDictation:'Persian dictation', defenseMic:'Microphone',
-        defenseUnchecked:'Not tested yet', defensePending:'Testing…', defenseConnected:'The server responded.', defenseNoServer:'The server did not respond.',
-        defenseAnalysisOK:'All three methods returned a result for the sample.', defenseAnalysisPartial:'These methods returned no result: {methods}.',
-        defenseAnalysisFail:'Could not analyze the sample.', defenseAnalysisConfig:'The analysis API is not configured or enabled.',
-        defenseReadOK:'Audio generated. Play the sample to check it.', defensePlayed:'Sample playback started.',
-        defenseReadFail:'Could not generate or play the audio sample.', defenseSpeechConfig:'The audio service is not configured or enabled.',
-        defenseDictationOK:'The model returned the test sentence.', defenseDictationMismatch:'The model returned “{text}”, which differs from “{expected}”.',
-        defenseDictationFail:'Could not transcribe the audio sample.',
-        defenseMicOK:'The browser recorded a short audio sample.', defenseMicUnsupported:'Recording is unavailable in this browser or at this address.',
-        defenseMicDenied:'Check microphone permission in Chrome.', defenseMicFail:'Could not complete the microphone test.',
-        defenseOfflineReady:'An offline report is bundled with this page.', defenseOfflineMissing:'No offline report was loaded in this version.',
+        tLang:'Switch interface language', tTheme:'Display mode', tLight:'Light mode', tDark:'Dark mode',
+        defenseOfflineBtn:'Offline demo',
+        defenseAnalysisFail:'Could not analyze the sample.',
         defenseOfflineLabel:'Previously run report · Offline demo', defenseOfflineMeta:'Recorded: {date} · Language model: {model}',
         defenseOfflineNote:'This report comes from a previous run on two synthetic texts. New texts require a live run.',
         defenseShowText:'View sample text', defenseOfferOffline:'If internet or API access is down, open the previously run report.',
@@ -1363,7 +1256,6 @@
        عناصر پایه
        ===================================================== */
     const root = document.documentElement;
-    const body = document.body;
     const form = document.getElementById('form');
     const result = document.getElementById('result');
     const status = document.getElementById('status');
@@ -1398,7 +1290,7 @@
     }
 
     /* =====================================================
-       تم، حالت سبک، حالت ارائه
+       تم
        ===================================================== */
     const lightBtn = document.getElementById('lightBtn');
     const darkBtn = document.getElementById('darkBtn');
@@ -1415,61 +1307,9 @@
     lightBtn.addEventListener('click', () => applyTheme('light'));
     darkBtn.addEventListener('click', () => applyTheme('dark'));
 
-    const liteBtn = document.getElementById('liteBtn');
-    function applyLite(on){
-      body.classList.toggle('lite', on);
-      liteBtn.setAttribute('aria-pressed', String(on));
-      try { localStorage.setItem('lite', on ? '1' : '0'); } catch(e){}
-    }
-    let savedLite = null;
-    try { savedLite = localStorage.getItem('lite'); } catch(e){}
-    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    applyLite(savedLite === null ? reduced : savedLite === '1');
-    liteBtn.addEventListener('click', () => applyLite(!body.classList.contains('lite')));
-
-    const presentBtn = document.getElementById('presentBtn');
-    const defenseBar = document.getElementById('defenseBar');
-    const defenseExit = document.getElementById('defenseExit');
-    const defenseConsole = document.getElementById('defenseConsole');
-    function goDefenseStep(step){
-      defenseBar.querySelectorAll('[data-defense-step]').forEach(btn=>btn.classList.toggle('is-active',Number(btn.dataset.defenseStep)===step));
-      const targets=['header','researchArchitecture','form','result'];
-      const target=document.getElementById(targets[step]) || document.querySelector(targets[step]);
-      if(step===1){const arch=document.getElementById('researchArchitecture');if(arch)arch.open=true;}
-      if(step===3 && !lastBuild){
-        const msg=lang==='fa'?'ابتدا متن نمونه یا متن پژوهش را وارد و تحلیل را اجرا کنید؛ سپس نتایج در این بخش نمایش داده می‌شوند.':'Enter a sample or research text and run the analysis first; results will appear here.';
-        statusKey='';statusExtra='';status.textContent=msg;
-        const f=document.getElementById('form');if(f)f.scrollIntoView({behavior:'smooth',block:'start'});
-        return;
-      }
-      if(target) target.scrollIntoView({behavior:'smooth',block:'start'});
-      if(step===2 && input) setTimeout(()=>input.focus({preventScroll:true}),350);
-    }
-    function applyPresent(on){
-      body.classList.toggle('present', on);
-      presentBtn.setAttribute('aria-pressed', String(on));
-      defenseBar.hidden=!on;
-      if(on){
-        defenseConsole.hidden=false;
-        renderDefenseChecks();
-        goDefenseStep(0);
-        if(document.documentElement.requestFullscreen && !document.fullscreenElement){
-          document.documentElement.requestFullscreen().catch(()=>{});
-        }
-      }else{
-        defenseConsole.hidden=true;
-        document.getElementById('defenseAudio').pause();
-        if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(()=>{});
-      }
-    }
-    defenseBar.querySelectorAll('[data-defense-step]').forEach(btn=>btn.addEventListener('click',()=>goDefenseStep(Number(btn.dataset.defenseStep))));
-    defenseExit.addEventListener('click',()=>applyPresent(false));
-    presentBtn.addEventListener('click', () => applyPresent(!body.classList.contains('present')));
-    document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement && body.classList.contains('present')) applyPresent(false);});
     document.addEventListener('keydown', e => {
       if (e.key !== 'Escape' || palette.open) return;
       if (activeTraitHelp) activeTraitHelp.close();
-      else if (body.classList.contains('present')) applyPresent(false);
     });
 
     /* =====================================================
@@ -1629,7 +1469,6 @@
        ===================================================== */
     const mic = document.getElementById('mic');
     const micHint = document.getElementById('micHint');
-    const defenseMic = document.getElementById('defenseMicBtn');
     const dictationActions = document.getElementById('dictationActions');
     const resumeDictation = document.getElementById('resumeDictation');
     const redoDictation = document.getElementById('redoDictation');
@@ -1645,7 +1484,7 @@
     const dictationEdits = new WeakMap();
     const dictationSeparator = value => value && !/\s$/.test(value) ? ' ' : '';
     const hasDictation = field => dictatedText.get(field)?.value === field.value;
-    const dictationBusy = () => busy || defenseMic.disabled || browserMicActive || Boolean(micSession);
+    const dictationBusy = () => busy || browserMicActive || Boolean(micSession);
 
     function updateDictationActions(){
       const field = currentInput();
@@ -1935,7 +1774,7 @@
       startDictation();
     });
     mic.addEventListener('click', () => {
-      if (busy || defenseMic.disabled) return;
+      if (busy) return;
       if (browserMicActive) toggleBrowserMic();
       else if (micSession) recordForApi();
       else startDictation();
@@ -2809,8 +2648,7 @@
       {fa:'شروع تحلیل متن', en:'Run analysis', run:()=>runAnalysis()},
       {fa:'روشن/خاموش کردن مقایسهٔ دو متن', en:'Toggle text comparison', run:()=>{compareBox.checked=!compareBox.checked;applyCompareUI();}},
       {fa:'رفتن به تاریخچه', en:'Go to history', run:()=>{historyPanel.hidden=false;historyPanel.scrollIntoView({behavior:'smooth'});}},
-      {fa:'تغییر تم روشن/تاریک', en:'Toggle light/dark theme', run:()=>document.getElementById(root.dataset.theme==='dark'?'lightBtn':'darkBtn').click()},
-      {fa:'فعال/غیرفعال کردن حالت ارائه', en:'Toggle presentation mode', run:()=>presentBtn.click()}
+      {fa:'تغییر تم روشن/تاریک', en:'Toggle light/dark theme', run:()=>document.getElementById(root.dataset.theme==='dark'?'lightBtn':'darkBtn').click()}
     ];
     function openPalette(){
       if (palette.open) return;
@@ -2905,164 +2743,10 @@
       } finally { runTrial.disabled = false; }
     });
 
-    const defenseChecks = document.getElementById('defenseChecks');
-    const defenseStatus = document.getElementById('defenseReadinessStatus');
-    const defenseRefresh = document.getElementById('defenseRefreshBtn');
-    const defenseAudio = document.getElementById('defenseAudio');
-    const defenseOfflineButton = document.getElementById('defenseOfflineBtn');
-    const defensePhrase = 'سلام، حال شما چطور است؟';
-    const defenseTiles = ['defenseServer', 'defenseAnalysis', 'defenseRead', 'defenseDictation', 'defenseMic'];
-    const defenseStates = new Map();
-    let defenseAudioUrl;
-    defenseOfflineButton.disabled = !defenseSnapshot;
-
-    function renderDefenseChecks(){
-      defenseChecks.replaceChildren(...defenseTiles.map(key => {
-        const [state, message, params] = defenseStates.get(key) ?? ['', 'defenseUnchecked'];
-        const tile = el('div', 'defense-check');
-        tile.dataset.state = state;
-        const values = params?.methods
-          ? { methods: new Intl.ListFormat(lang).format(params.methods.map(label => t(label))) }
-          : params;
-        tile.append(el('strong', '', t(key)), el('small', '', t(message, values)));
-        return tile;
-      }));
-      defenseStatus.textContent = t(defenseSnapshot ? 'defenseOfflineReady' : 'defenseOfflineMissing');
-    }
-
-    function updateDefense(key, state, message = 'defensePending', params){
-      defenseStates.set(key, [state, message, params]);
-      renderDefenseChecks();
-    }
-
     function missingDefenseMethods(report){
       return MATRIX_METHODS.filter(([key]) => !report.methods?.some(method => method.key === key && method.available))
         .map(([, label]) => label);
     }
-
-    async function checkDefenseAnalysis(config){
-      if (!config.predict_enabled || !config.api_configured) {
-        updateDefense('defenseAnalysis', 'warn', 'defenseAnalysisConfig');
-        return;
-      }
-      try {
-        // A new synthetic identifier prevents an old cached response from passing the live check.
-        const sample = demoTexts[0] + '\n\nشناسهٔ آزمون: ' + Date.now();
-        const report = await callPredict(sample, 'big_five_all', false, AbortSignal.timeout(35000));
-        const missing = missingDefenseMethods(report);
-        if (!missing.length) updateDefense('defenseAnalysis', 'ok', 'defenseAnalysisOK');
-        else updateDefense('defenseAnalysis', 'warn', 'defenseAnalysisPartial', { methods: missing });
-      } catch { updateDefense('defenseAnalysis', 'warn', 'defenseAnalysisFail'); }
-    }
-
-    function clearDefenseAudio(){
-      const previous = defenseAudioUrl;
-      defenseAudioUrl = null;
-      defenseAudio.pause();
-      defenseAudio.hidden = true;
-      defenseAudio.removeAttribute('src');
-      defenseAudio.load();
-      if (previous) URL.revokeObjectURL(previous);
-    }
-
-    async function checkDefenseAudio(config){
-      const speechKeys = ['defenseRead', 'defenseDictation'];
-      if (!config.speech_configured) {
-        speechKeys.forEach(key => updateDefense(key, 'warn', 'defenseSpeechConfig'));
-        return;
-      }
-      let clip;
-      try {
-        const response = await fetch('/api/speech/read', { method: 'POST',
-          headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: defensePhrase }),
-          signal: AbortSignal.timeout(40000) });
-        if (!response.ok || response.headers.get('Content-Type') !== 'audio/wav') throw new Error();
-        clip = await response.blob();
-        if (!clip.size) throw new Error();
-        defenseAudioUrl = URL.createObjectURL(clip);
-        defenseAudio.src = defenseAudioUrl;
-        defenseAudio.hidden = false;
-        updateDefense('defenseRead', 'ok', 'defenseReadOK');
-      } catch {
-        updateDefense('defenseRead', 'warn', 'defenseReadFail');
-        updateDefense('defenseDictation', 'warn', 'defenseDictationFail');
-        return;
-      }
-      try {
-        const response = await fetch('/api/speech/transcribe', { method: 'POST',
-          headers: { 'Content-Type': 'audio/wav' }, body: clip, signal: AbortSignal.timeout(40000) });
-        const { text } = await response.json();
-        if (!response.ok || typeof text !== 'string') throw new Error();
-        const normalize = value => value.normalize('NFKC').replaceAll('ي', 'ی').replaceAll('ك', 'ک').replace(/[^\p{L}\p{N}]/gu, '');
-        if (normalize(text) === normalize(defensePhrase)) updateDefense('defenseDictation', 'ok', 'defenseDictationOK');
-        else updateDefense('defenseDictation', 'warn', 'defenseDictationMismatch', { text: text.slice(0, 140), expected: defensePhrase });
-      } catch { updateDefense('defenseDictation', 'warn', 'defenseDictationFail'); }
-    }
-
-    async function refreshDefense(){
-      defenseRefresh.disabled = true;
-      clearDefenseAudio();
-      defenseTiles.slice(0, 4).forEach(key => updateDefense(key, 'pending'));
-      try {
-        const response = await fetch('/api/status', { signal: AbortSignal.timeout(5000) });
-        if (!response.ok) throw new Error();
-        const config = await response.json();
-        updateDefense('defenseServer', 'ok', 'defenseConnected');
-        await Promise.all([checkDefenseAnalysis(config), checkDefenseAudio(config)]);
-      } catch {
-        defenseTiles.slice(0, 4).forEach(key => updateDefense(key, 'warn', 'defenseNoServer'));
-      } finally { defenseRefresh.disabled = false; }
-    }
-
-    async function testDefenseMicrophone(){
-      if (micSession || mic.getAttribute('aria-pressed') === 'true') {
-        updateDefense('defenseMic', 'warn', 'stWaitRecording');
-        return;
-      }
-      if (!recordingType || !navigator.mediaDevices?.getUserMedia) {
-        updateDefense('defenseMic', 'warn', 'defenseMicUnsupported');
-        return;
-      }
-      defenseMic.disabled = true;
-      updateDictationActions();
-      updateDefense('defenseMic', 'pending');
-      let stream;
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        const recorder = new MediaRecorder(stream, { mimeType: recordingType });
-        const recorded = await new Promise((resolve, reject) => {
-          let hasBytes = false;
-          recorder.addEventListener('dataavailable', event => { hasBytes ||= event.data.size > 0; });
-          recorder.addEventListener('stop', () => resolve(hasBytes), { once: true });
-          recorder.addEventListener('error', reject, { once: true });
-          recorder.start();
-          setTimeout(() => { if (recorder.state === 'recording') recorder.stop(); }, 800);
-        });
-        updateDefense('defenseMic', recorded ? 'ok' : 'warn', recorded ? 'defenseMicOK' : 'defenseMicFail');
-      } catch (error) {
-        updateDefense('defenseMic', 'warn', error.name === 'NotAllowedError' ? 'defenseMicDenied' : 'defenseMicFail');
-      } finally {
-        stream?.getTracks().forEach(track => track.stop());
-        defenseMic.disabled = false;
-        updateDictationActions();
-      }
-    }
-
-    document.getElementById('defenseReadinessBtn').addEventListener('click', () => {
-      defenseConsole.hidden = false;
-      renderDefenseChecks();
-      defenseConsole.scrollIntoView({ block: 'start' });
-      defenseRefresh.focus({ preventScroll: true });
-    });
-    defenseRefresh.addEventListener('click', refreshDefense);
-    defenseMic.addEventListener('click', testDefenseMicrophone);
-    defenseAudio.addEventListener('playing', () => {
-      if (defenseAudioUrl) updateDefense('defenseRead', 'ok', 'defensePlayed');
-    });
-    defenseAudio.addEventListener('error', () => {
-      if (defenseAudioUrl) updateDefense('defenseRead', 'warn', 'defenseReadFail');
-    });
-    defenseOfflineButton.addEventListener('click', showOfflineDemo);
 
     const usesApi = () => mode.value === 'big_five_llm' || mode.value === 'big_five_all';
     fetch('/api/status').then(r => r.json()).then(state => {
@@ -3101,12 +2785,11 @@
       updateDictationActions();
       analyzedInput = null;
       activeProgressSteps = null;
-      defenseAudio.pause();
       setStatus('');
       setBuddy('happy', 'bHappy');
       const [first, second] = defenseSnapshot.results;
       showResult(() => buildResult(first, second, { texts: demoTexts, demo: true, snapshot: defenseSnapshot }));
-      goDefenseStep(3);
+      result.scrollIntoView({ block: 'start' });
       const heading = result.querySelector('h3');
       heading.tabIndex = -1;
       heading.focus({ preventScroll: true });
@@ -3264,7 +2947,6 @@
       if (!setup.hidden) setup.textContent = t('setupMsg');
       setStatus(statusKey, statusExtra);
       applyCompareUI();
-      renderDefenseChecks();
       renderTrial();
       loadHistory();
       if (lastBuild) {
