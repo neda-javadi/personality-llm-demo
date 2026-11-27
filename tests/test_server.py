@@ -81,6 +81,15 @@ class ServerGuardTests(unittest.TestCase):
         self.assertEqual(status, 200)
         predict.assert_called_once()
 
+    def test_offline_style_works_with_a_separate_survey_model_directory(self):
+        with tempfile.TemporaryDirectory() as directory, patch.object(server, "MODEL_DIR", Path(directory)), \
+             patch.object(server, "settings", return_value={}):
+            status, data = self.post("/api/predict", {"text": TEXT, "mode": "writing_style"})
+        self.assertEqual(status, 200)
+        self.assertEqual(data["mode"], "writing_style")
+        self.assertTrue(data["label"])
+        self.assertEqual(len(data["scores"]), 6)
+
     def test_predict_requires_json_content_type(self):
         with patch.object(server, "predict") as predict:
             status, data = self.request("POST", "/api/predict", {"text": TEXT},

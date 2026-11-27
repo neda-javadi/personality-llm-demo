@@ -12,6 +12,7 @@ from pathlib import Path
 
 import joblib
 
+from personality_llm.config import PROJECT_ROOT
 from personality_llm.text import normalize
 
 # Interpretations inferred from the supplied examples, not Big Five labels.
@@ -50,9 +51,11 @@ def load_styles(path: Path):
 
 def predict_writing_style(text: str, model_dir: Path):
     path = model_dir / MODEL_FILE
-    if not path.exists():
+    if not path.is_file():
+        path = PROJECT_ROOT / "models" / MODEL_FILE
+    if not path.is_file():
         raise FileNotFoundError(
-            "مدل پیدا نشد. ابتدا python -m personality_llm.training.styles را اجرا کنید.")
+            "فایل مدل آفلاین الگوی بیان پیدا نشد. ابتدا python -m personality_llm.training.styles را اجرا کنید.")
     model = joblib.load(path)
     probabilities = model.predict_proba([text])[0]
     classes = model.named_steps["classifier"].classes_

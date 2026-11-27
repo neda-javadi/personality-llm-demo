@@ -16,8 +16,7 @@ def main():
     sample = json.loads(re.search(
         r'<script type="application/json" id="defenseDemoData">\s*(.*?)</script>', page, re.S
     )[1])
-    shared = " ".join(sample["shared"].values())
-    texts = [shared + "\n\n" + ending for ending in sample["agreeableness"]]
+    texts = [" ".join(passages.values()) for passages in sample["texts"]]
     with ThreadPoolExecutor(2) as pool:
         results = list(pool.map(lambda text: predict(text, MODEL_DIR, mode="big_five_all"), texts))
     missing = {method["key"] for result in results for method in result["methods"] if not method["available"]}

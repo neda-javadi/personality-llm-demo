@@ -348,7 +348,6 @@
   .result-matrix tbody tr + tr, .result-matrix tfoot{ border-top:1px solid var(--border); }
   .result-matrix small{ display:block; color:var(--muted); font-weight:400; line-height:1.55; }
   .result-matrix .result-score{ display:block; font-size:1.05em; }
-  .result-takeaway{ display:grid; gap:4px; border-inline-start:3px solid var(--accent); }
   .result-overview{ display:grid; gap:6px; padding:16px 18px; border:1px solid var(--border-strong); border-inline-start:3px solid var(--accent); border-radius:10px; background:var(--surface-2); }
   .result-overview h4{ color:var(--accent-strong); font-size:.84rem; font-weight:700; }
   .result-overview p{ font-size:1.08rem; font-weight:650; line-height:1.85; }
@@ -383,7 +382,7 @@
     .result-matrix-frame{ overflow:visible; }
     .result-trait-help, .result-trait-tip{ display:none; }
     .result-matrix{ min-width:0; }
-    .result-matrix tr, .result-takeaway, .result-overview, .result-profile > div{ break-inside:avoid; }
+    .result-matrix tr, .result-overview, .result-profile > div{ break-inside:avoid; }
     .result-followup-controls{ display:none; }
   }
   .gauge{
@@ -519,28 +518,17 @@
 
 
   /* ---- usability upgrades ---- */
-  .command-trigger{font-weight:700; letter-spacing:.2px}
-  .command-trigger kbd{font:600 .7rem var(--font); padding:1px 6px; border:1px solid var(--border-strong); border-radius:6px; opacity:.8}
   .history-tools{display:flex; gap:10px; align-items:center; margin:14px 0 4px; flex-wrap:wrap}
   .history-search{flex:1; min-width:220px; margin:0; padding:10px 13px; border:1px solid var(--border); border-radius:11px; background:var(--surface-2); color:var(--text); font:inherit; font-size:.88rem}
   .history-count{font-size:.78rem; color:var(--muted); white-space:nowrap}
   .history-item[hidden]{display:none!important}
-  .palette-dialog{position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none; margin:0; padding:min(16vh,120px) 16px 24px; border:0; background:transparent; color:inherit}
-  .palette-dialog[open]{display:grid; place-items:start center}
-  .palette-dialog::backdrop{background:rgba(22,12,23,.64)}
-  .palette{width:min(560px,100%); max-height:min(70vh,620px); overflow:auto; border:1px solid var(--border-strong); border-radius:18px; background:var(--surface-solid); box-shadow:0 28px 90px rgba(0,0,0,.45); padding:14px}
-  .palette-head{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:4px 4px 12px; border-bottom:1px solid var(--border)}
-  .palette-head h2{margin:0; font-size:1rem}
-  .palette-list{display:grid; gap:5px; padding-top:10px}
-  .palette-item{width:100%; text-align:start; padding:10px 12px; color:var(--text); background:transparent; border:1px solid transparent; border-radius:8px; font:inherit; cursor:pointer}
-  .palette-item:hover,.palette-item:focus-visible{background:var(--surface-2); border-color:var(--border)}
   .progress-steps{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:18px 0 8px}
   .progress-step{display:flex; align-items:center; gap:8px; color:var(--muted); font-size:.78rem; padding:9px 10px; border:1px solid var(--border); border-radius:10px; background:var(--surface-2)}
   .progress-step i{width:8px;height:8px;border-radius:50%;background:var(--border-strong); flex:none}
   .progress-step.active{color:var(--accent-strong);border-color:var(--accent)}
   .progress-step.active i{background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 16%,transparent)}
   .progress-step.done{color:var(--text)} .progress-step.done i{background:#4cc88b}
-  @media(max-width:520px){.progress-steps{grid-template-columns:1fr}.command-trigger kbd{display:none}}
+  @media(max-width:520px){.progress-steps{grid-template-columns:1fr}}
 
   [hidden]{ display:none!important; }
 
@@ -567,7 +555,7 @@
     body{ background:#fff; font-size:13px; }
     body::before, body::after{ display:none; }
     main{ padding:0; max-width:none; }
-    .topbar, header, .console > .panel:first-child, #historyPanel, footer, .tabs, .result-actions, .tab-raw, .toolbar, .palette-dialog{ display:none!important; }
+    .topbar, header, .console > .panel:first-child, #historyPanel, footer, .tabs, .result-actions, .tab-raw, .toolbar{ display:none!important; }
     .print-only{ display:block; margin-bottom:14px; border-bottom:2px solid var(--accent); padding-bottom:8px; }
     .print-only h1{ font-size:1.6rem; -webkit-text-fill-color:initial; background:none; color:#1d1d1d; margin:0; }
     .print-only p{ margin:2px 0 0; color:#555; font-size:.85rem; }
@@ -680,7 +668,6 @@
     <div class="topbar">
       <div class="brand"><b data-i18n="name">ندا جوادی</b><span data-i18n="brandSub">پژوهش کارشناسی ارشد</span></div>
       <div class="toolbar">
-        <button type="button" class="tbtn command-trigger" id="commandBtn" aria-haspopup="dialog" aria-controls="commandPalette"><span data-i18n="quickActions">دسترسی سریع</span> <kbd aria-hidden="true">Ctrl K</kbd></button>
         <button type="button" class="tbtn" id="langBtn" data-i18n-title="tLang" title="تغییر زبان رابط"><span id="langLabel">EN</span></button>
         <div class="theme-toggle" role="group" data-i18n-aria="tTheme" aria-label="انتخاب حالت نمایش">
           <button type="button" id="lightBtn" aria-pressed="false" data-i18n-title="tLight" title="حالت روز">
@@ -852,16 +839,6 @@
       <div id="historyList"></div>
     </section>
 
-    <dialog class="palette-dialog" id="commandPalette" aria-labelledby="commandTitle">
-      <div class="palette">
-        <div class="palette-head">
-          <h2 id="commandTitle" data-i18n="quickActions">دسترسی سریع</h2>
-          <button type="button" class="small" id="commandClose" data-fa="بستن" data-en="Close">بستن</button>
-        </div>
-        <div class="palette-list" id="commandList"></div>
-      </div>
-    </dialog>
-
     <footer>
       <div class="who" data-i18n="name">ندا جوادی</div>
       <div data-i18n="role">دانشجوی کارشناسی‌ ارشد هوش مصنوعی و رباتیک</div>
@@ -871,18 +848,22 @@
 
   <script type="application/json" id="defenseDemoData">
   {
-    "shared": {
-      "openness": "وقتی موضوع ناآشنایی می‌بینم، کنجکاو می‌شوم درباره‌اش بخوانم و راه تازه‌ای را امتحان کنم.",
-      "conscientiousness": "برای کارهایم از قبل برنامه می‌ریزم و مسئولیتی را که قبول کرده‌ام تا پایان پیگیری می‌کنم.",
-      "extraversion": "آخر هفته معمولاً ترجیح می‌دهم در خلوت خانه کتاب بخوانم؛ مهمانی‌های شلوغ خسته‌ام می‌کنند.",
-      "neuroticism": "وقتی قرار است نتیجهٔ مهمی اعلام شود، مدام به اتفاق‌های بد احتمالی فکر می‌کنم و به‌سختی آرام می‌شوم."
-    },
-    "agreeableness": [
-      "وقتی در کار گروهی اختلاف نظر پیش می‌آید، اول به حرف طرف مقابل گوش می‌دهم و دنبال راه‌حلی می‌گردم که برای هر دو قابل قبول باشد.",
-      "وقتی در کار گروهی اختلاف نظر پیش می‌آید، روی پیشنهاد خودم اصرار می‌کنم و حاضر نیستم با طرف مقابل به توافق برسم."
-    ],
-    "agreement_min_gain": 10,
-    "extraversion_max_delta": 8
+    "texts": [
+      {
+        "openness": "تابستان در یک کارگاه سفال ثبت‌نام کردم، چون دلم می‌خواست کاری را امتحان کنم که هیچ‌وقت انجام نداده بودم.",
+        "conscientiousness": "وقتی قرار شد نمایشگاه پایان دوره را بچینیم، فهرست کارها را نوشتم و هر روز پیشرفتشان را بررسی کردم.",
+        "extraversion": "روز افتتاحیه خودم سر صحبت را با بازدیدکننده‌ها باز می‌کردم و از شلوغی سالن انرژی می‌گرفتم.",
+        "agreeableness": "وقتی دو نفر از هم‌گروهی‌ها سر جای میزها اختلاف پیدا کردند، نظر هردو را شنیدم و چیدمانی پیشنهاد دادم که برایشان قابل قبول بود.",
+        "neuroticism": "یکی از ظرف‌ها درست قبل از شروع شکست؛ آرام ماندم، تکه‌ها را جمع کردم و از ظرف دیگری استفاده کردم."
+      },
+      {
+        "openness": "پنجشنبه‌ها بعد از کار با همان مسیر همیشگی به خانه می‌روم؛ معمولاً ترجیح می‌دهم برنامه‌ام آشنا و قابل پیش‌بینی باشد.",
+        "conscientiousness": "هفتهٔ پیش پرداخت قبض را چند بار عقب انداختم و وقتی پیام یادآوری آمد تازه سراغش رفتم.",
+        "extraversion": "اگر همکارها بعد از کار برای دورهمی دعوتم کنند، اغلب به خانه برمی‌گردم تا در سکوت کتاب بخوانم.",
+        "agreeableness": "در جلسهٔ ساختمان از پیشنهاد خودم کوتاه نیامدم و بحث را قبل از شنیدن نظر بقیه ترک کردم.",
+        "neuroticism": "همان شب تا دیر وقت بیدار ماندم و مدام فکر می‌کردم شاید همسایه‌ها درباره‌ام بد برداشت کرده باشند."
+      }
+    ]
   }
   </script>
   <script type="application/json" id="defenseSnapshot">null</script>
@@ -892,7 +873,7 @@
        ===================================================== */
     const I18N = {
       fa: {
-        name:'ندا جوادی', brandSub:'پژوهش کارشناسی ارشد', quickActions:'دسترسی سریع', role:'دانشجوی کارشناسی‌ ارشد هوش مصنوعی و رباتیک',
+        name:'ندا جوادی', brandSub:'پژوهش کارشناسی ارشد', role:'دانشجوی کارشناسی‌ ارشد هوش مصنوعی و رباتیک',
         thesis:'پیش‌بینی شخصیت کاربران فارسی‌زبان با رویکرد نیمه‌نظارتی مبتنی بر مدل‌های زبانی بزرگ',
         tLang:'تغییر زبان رابط', tTheme:'انتخاب حالت نمایش', tLight:'حالت روز', tDark:'حالت شب',
         defenseOfflineBtn:'دموی آفلاین',
@@ -907,7 +888,7 @@
         methodLabel:'روش تحلیل', mAll:'پنج عامل شخصیت با هر سه روش (پیشنهادی)', mLlm:'پنج عامل شخصیت با ChatGPT (API)',
         mStyle:'الگوی غالب بیان (مدل آفلاین)', mTrained:'پنج عامل شخصیت با مدل آموزش‌دیده محلی',
         privacy:'متن برای تحلیل، یافتن شاهد متنی و در صورت نیاز ترجمه، به API ارسال می‌شود.',
-        setupMsg:'برای فعال کردن این روش، نشانی رسمی API و نام مدل حساب خود را در فایل .env تنظیم و صفحه را تازه کنید.',
+        setupMsg:'تحلیل آنلاین تنظیم نشده است. روش «الگوی غالب بیان» بدون کلید API اجرا می‌شود.',
         compareToggle:'مقایسهٔ دو متن',
         inputLabel:'متن ورودی', inputLabelA:'متن فرد الف', inputLabelB:'متن فرد ب',
         samplesLbl:'نمونه‌ها:', s1:'برون‌گرا', s2:'منظم', s3:'مضطرب', s4:'کنجکاو', s5:'پاک‌کردن',
@@ -965,7 +946,7 @@
         empty:'پس از تحلیل، نتیجه اینجا نمایش داده می‌شود.',
         disclaimer:'این نتیجه برداشتی از همین متن است و شخصیت واقعی نویسنده را تعیین نمی‌کند.',
         resultTitle:'برآورد ویژگی‌ها از متن',
-        resultUnavailable:'تحلیل این متن در دسترس نیست. دوباره تلاش کنید.', resultStyle:'الگوی غالب بیان',
+        resultUnavailable:'تحلیل این متن در دسترس نیست. دوباره تلاش کنید.', resultStyle:'الگوی غالب بیان', resultStyleNote:'این دسته‌بندی فقط به شیوهٔ بیان همین متن مربوط است.',
         resultAbove:'بالاتر از میانگین نمونه', resultNear:'نزدیک به میانگین نمونه', resultBelow:'پایین‌تر از میانگین نمونه',
         resultCueNote:'برداشت از متن: {signal}',
         resultBehavior:'برآورد مدل نشانه‌هایی از {signal} دارد.',
@@ -999,25 +980,19 @@
         followupConscientiousness:'آخرین کاری که قول دادی انجام بدهی چه بود و چطور پیگیری‌اش کردی؟',
         followupOpenness:'آخرین باری که ایده یا تجربهٔ تازه‌ای را امتحان کردی چه اتفاقی افتاد؟',
         followupNeuroticism:'آخرین بار که تحت فشار بودی چه احساسی داشتی و چه واکنشی نشان دادی؟',
-        defenseDemoBtn:'نمونهٔ مقایسه برای دفاع', demoTitle:'آزمون رفتاری مدل با دو متن',
-        demoRule:'دو متن فقط در نحوهٔ برخورد با اختلاف نظر فرق دارند. انتظار آزمون: سازگاریِ متن اول دست‌کم {gain} امتیاز بیشتر باشد و اختلاف برون‌گرایی حداکثر {delta} امتیاز باشد.',
-        demoPass:'مطابق انتظار', demoFail:'خارج از انتظار', demoNoTest:'قابل ارزیابی نیست',
-        demoScale:'نمره‌ها از ۱۰۰ هستند. اختلاف و ارزیابی فقط برای نمره‌های قابل‌مقایسه نمایش داده می‌شوند.',
+        defenseDemoBtn:'نمونهٔ مقایسه برای دفاع', demoTitle:'مقایسهٔ پنج عامل در دو متن',
+        demoNoTest:'قابل مقایسه نیست',
+        demoScale:'نمره‌ها از ۱۰۰ هستند. اختلاف فقط وقتی نشان داده می‌شود که دو نمره قابل مقایسه باشند.',
         demoDetails:'تحلیل جداگانهٔ {text}',
-        demoSpoken:'در «{trait}»، {method} به متن اول {first} و به متن دوم {second} امتیاز داد. نتیجه: {check}.',
+        demoSpoken:'در «{trait}»، {method} به متن اول {first} و به متن دوم {second} امتیاز داد.',
         demoLimit:'این مقایسه فقط رفتار مدل روی همین دو متن را نشان می‌دهد.',
         resultSummary:'برجسته‌ترین برداشت‌ها از این متن: {signals}.',
         resultMixed:'برای {traits}، برداشت‌ها یکسان نبودند.',
-        matrixTitle:'ضمیمهٔ پژوهشی: نمره‌های سه روش', matrixScale:'این جدول فقط نمره‌های قابل‌مقایسه با نمونهٔ مرجع را نشان می‌دهد. دلیل نمایش «—» در همان خانه آمده است.', matrixMean:'میانگین نمونه: {score}',
         matrixDataset:'مدل دیتاست', matrixLlm:'مدل زبانی', matrixQuestionnaire:'مدل پرسش‌نامه',
         matrixFlat:'خروجی ثابت', matrixNarrow:'تفکیک محدود', matrixUnavailable:'روش اجرا نشد', matrixMissing:'نمره ثبت نشد',
         matrixLimited:'شواهد متنی محدود', matrixResearch:'روش در ارزیابی بهتر از حدس میانگین نبود', matrixUnaligned:'مرجع مقایسه وجود ندارد',
         matrixWeakTrait:'صرفاً پژوهشی',
-        matrixEvaluation:'ارزیابی روش', matrixPositive:'بهتر از حدس میانگین', matrixNonPositive:'بهتر از حدس میانگین نبود',
-        matrixNotEvaluated:'ارزیابی ثبت نشده', matrixNote:'نمرهٔ ثابت یا کم‌تفکیک، شاهدی برای رتبه‌بندی فرد نیست.',
-        matrixTakeaway:'جمع‌بندی پژوهشی', matrixContrast:'در «{trait}»، {estimates}.',
-        matrixEstimate:'{method}: {score} ({position})', matrixSingle:'در «{trait}»، تنها برآورد قابل مقایسه {estimate} است.',
-        matrixNear:'در برآوردهای قابل مقایسه، فاصلهٔ روشنی از میانگین نمونه دیده نشد.',
+        matrixNotEvaluated:'ارزیابی ثبت نشده',
         matrixNone:'نمره‌های ثبت‌شده برای نتیجه‌گیری مقایسه‌ای کافی نیستند.',
         hCmp:'مقایسهٔ دو متن', personA:'متن اول', personB:'متن دوم',
         cmpTitle:'🕸 مقایسهٔ نمره‌های عددی روش‌ها', score:'نمره', trait:'ویژگی', diff:'اختلاف (الف − ب)', showTable:'📋 نمایش اعداد (جدول)',
@@ -1067,7 +1042,7 @@
         printSub:'گزارش تحلیل'
       },
       en: {
-        name:'Neda Javadi', brandSub:'Master’s research', quickActions:'Quick actions', role:'M.Sc. student in Artificial Intelligence & Robotics',
+        name:'Neda Javadi', brandSub:'Master’s research', role:'M.Sc. student in Artificial Intelligence & Robotics',
         thesis:'Predicting the personality of Persian-speaking users with a semi-supervised, LLM-based approach',
         tLang:'Switch interface language', tTheme:'Display mode', tLight:'Light mode', tDark:'Dark mode',
         defenseOfflineBtn:'Offline demo',
@@ -1082,7 +1057,7 @@
         methodLabel:'Analysis method', mAll:'Big Five with all three methods (recommended)', mLlm:'Big Five with ChatGPT (API)',
         mStyle:'Dominant writing pattern (offline model)', mTrained:'Big Five with locally trained model',
         privacy:'The text is sent to an API for analysis, finding a supporting quote, and translation when needed.',
-        setupMsg:'To enable this method, set the official API URL and model name of your account in the .env file and reload the page.',
+        setupMsg:'Online analysis is not configured. The dominant writing pattern works without an API key.',
         compareToggle:'Compare two texts',
         inputLabel:'Input text (Persian)', inputLabelA:'Person A\u2019s text (Persian)', inputLabelB:'Person B\u2019s text (Persian)',
         samplesLbl:'Samples:', s1:'Extraverted', s2:'Organized', s3:'Anxious', s4:'Curious', s5:'Clear',
@@ -1140,7 +1115,7 @@
         empty:'The result will appear here after analysis.',
         disclaimer:'This is an interpretation of the text. It does not establish the writer’s personality.',
         resultTitle:'Trait estimates from the text',
-        resultUnavailable:'This analysis is unavailable. Please try again.', resultStyle:'Dominant writing pattern',
+        resultUnavailable:'This analysis is unavailable. Please try again.', resultStyle:'Dominant writing pattern', resultStyleNote:'This classification describes the writing in this text.',
         resultAbove:'Above the sample average', resultNear:'Close to the sample average', resultBelow:'Below the sample average',
         resultCueNote:'Reading of the text: {signal}',
         resultBehavior:'The model estimate suggests {signal}.',
@@ -1174,25 +1149,19 @@
         followupConscientiousness:'What was the last task you committed to, and how did you follow through?',
         followupOpenness:'What happened the last time you tried a new idea or experience?',
         followupNeuroticism:'How did you feel and respond the last time you were under pressure?',
-        defenseDemoBtn:'Load defense comparison', demoTitle:'Two-text model behavior check',
-        demoRule:'The two texts differ only in how the speaker handles disagreements. Expected: text one scores at least {gain} points higher on agreeableness and differs by at most {delta} points on extraversion.',
-        demoPass:'As expected', demoFail:'Outside expectations', demoNoTest:'Cannot be assessed',
-        demoScale:'Scores are out of 100. Differences and checks are shown only for comparable scores.',
+        defenseDemoBtn:'Load defense comparison', demoTitle:'Big Five comparison for two texts',
+        demoNoTest:'Not comparable',
+        demoScale:'Scores are out of 100. Differences appear where the two scores are comparable.',
         demoDetails:'Individual analysis: {text}',
-        demoSpoken:'For {trait}, the {method} scored text one {first} and text two {second}. Result: {check}.',
+        demoSpoken:'For {trait}, the {method} scored text one {first} and text two {second}.',
         demoLimit:'This checks the model on these two texts only.',
         resultSummary:'The clearest findings from this text: {signals}.',
         resultMixed:'The readings for {traits} differ.',
-        matrixTitle:'Research appendix: scores by method', matrixScale:'This table shows only scores that can be compared with the reference sample. The reason for a dash is listed in its cell.', matrixMean:'Sample mean: {score}',
         matrixDataset:'Dataset model', matrixLlm:'Language model', matrixQuestionnaire:'Questionnaire model',
         matrixFlat:'Fixed output', matrixNarrow:'Limited separation', matrixUnavailable:'Method did not run', matrixMissing:'No score recorded',
         matrixLimited:'Limited text evidence', matrixResearch:'Method did not beat the mean baseline', matrixUnaligned:'No valid comparison reference',
         matrixWeakTrait:'Research use only',
-        matrixEvaluation:'Method evaluation', matrixPositive:'Beat the mean baseline', matrixNonPositive:'Did not beat the mean baseline',
-        matrixNotEvaluated:'No evaluation recorded', matrixNote:'Fixed or weakly separated scores cannot support individual ranking.',
-        matrixTakeaway:'Research takeaway', matrixContrast:'For {trait}, {estimates}.',
-        matrixEstimate:'{method}: {score} ({position})', matrixSingle:'For {trait}, the only comparable estimate is {estimate}.',
-        matrixNear:'The comparable estimates show no clear departure from the sample means.',
+        matrixNotEvaluated:'No evaluation recorded',
         matrixNone:'The recorded estimates do not support a comparison.',
         hCmp:'Compare two texts', personA:'Text one', personB:'Text two',
         cmpTitle:'🕸 Numerical scores by method', score:'Score', trait:'Trait', diff:'Difference (A − B)', showTable:'📋 Show numbers (table)',
@@ -1273,7 +1242,6 @@
     const saveBox = document.getElementById('saveHistory');
     const historyPanel = document.getElementById('historyPanel');
     let historyEnabled = false;
-    let apiConfigured = true;
     let statusKey = '', statusExtra = '';
     let activeTraitHelp = null;
     let traitHelpCount = 0;
@@ -1308,7 +1276,7 @@
     darkBtn.addEventListener('click', () => applyTheme('dark'));
 
     document.addEventListener('keydown', e => {
-      if (e.key !== 'Escape' || palette.open) return;
+      if (e.key !== 'Escape') return;
       if (activeTraitHelp) activeTraitHelp.close();
     });
 
@@ -1441,8 +1409,8 @@
     }
     compareBox.addEventListener('change', applyCompareUI);
     const defenseDemo = JSON.parse(document.getElementById('defenseDemoData').textContent);
-    const demoQuotes = defenseDemo.agreeableness.map(agreeableness => ({ ...defenseDemo.shared, agreeableness }));
-    const demoTexts = demoQuotes.map(({ agreeableness, ...shared }) => Object.values(shared).join(' ') + '\n\n' + agreeableness);
+    const demoQuotes = defenseDemo.texts;
+    const demoTexts = demoQuotes.map(passages => Object.values(passages).join(' '));
     const rawSnapshot = JSON.parse(document.getElementById('defenseSnapshot').textContent);
     const defenseSnapshot = rawSnapshot?.version === 1 &&
       JSON.stringify(rawSnapshot.sample) === JSON.stringify(defenseDemo) &&
@@ -1451,17 +1419,14 @@
       Number.isFinite(Date.parse(rawSnapshot.created_at)) ? rawSnapshot : null;
     document.getElementById('defenseDemoBtn').addEventListener('click', () => {
       if (busy) return;
-      if (mode.querySelector('[value="big_five_all"]').disabled && defenseSnapshot) {
-        showOfflineDemo();
-        return;
-      }
+      const allMethods = mode.querySelector('[value="big_five_all"]');
       compareBox.checked = true;
-      mode.value = 'big_five_all';
-      mode.dispatchEvent(new Event('change'));
+      if (!allMethods.disabled) mode.value = allMethods.value;
       [input.value, input2.value] = demoTexts;
       applyCompareUI();
-      input.focus();
-      setBuddy('idle', 'bSample');
+      mode.dispatchEvent(new Event('change'));
+      if (allMethods.disabled && defenseSnapshot) showOfflineDemo();
+      else { input.focus(); setBuddy('idle', 'bSample'); }
     });
 
     /* =====================================================
@@ -2269,31 +2234,8 @@
       return { outputScore: score, reference, status };
     }
 
-    function matrixTakeaway(rows, format){
-      const comparable = rows.map(row => ({ ...row, estimates: row.estimates.filter(estimate => estimate.direction) }))
-        .filter(row => row.estimates.length);
-      const noteworthy = comparable.filter(row => row.estimates.some(estimate => estimate.direction !== 'near'));
-      const contrasting = noteworthy.filter(row => new Set(row.estimates.map(estimate => estimate.direction)).size > 1);
-      const gap = row => Math.max(...row.estimates.map(estimate => estimate.score)) -
-        Math.min(...row.estimates.map(estimate => estimate.score));
-      const deviation = row => Math.max(...row.estimates.map(estimate => Math.abs(estimate.score - estimate.reference)));
-      const focus = contrasting.sort((first, second) => gap(second) - gap(first))[0] ??
-        noteworthy.sort((first, second) => deviation(second) - deviation(first))[0];
-      if (!focus) {
-        return t(comparable.length ? 'matrixNear' : 'matrixNone');
-      }
-
-      const describe = estimate => t('matrixEstimate', { method: t(estimate.methodLabel), score: format(estimate.score),
-        position: t(estimate.status) });
-      const estimates = new Intl.ListFormat(lang === 'fa' ? 'fa' : 'en').format(focus.estimates.map(describe));
-      return t(focus.estimates.length === 1 ? 'matrixSingle' : 'matrixContrast',
-        { trait: focus.label, estimate: estimates, estimates });
-    }
-
-    function methodMatrix(data, group, context){
+    function renderBigFive(data, group, context){
       const { text, onWrite } = context;
-      const number = resultNumber();
-      const format = value => number.format(value);
       const methods = MATRIX_METHODS.map(([key, label]) => ({ label, method: data.methods?.find(item => item.key === key) }));
       const traits = traitResults(data);
       const llm = methods.find(({ method }) => method?.key === 'llm' && method.available)?.method;
@@ -2302,72 +2244,12 @@
         key, label: (lang === 'fa' ? fa : en)[0],
         estimates: methods.map(({ method, label }) => ({ methodLabel: label, ...methodEstimate(method, key, textLimited) }))
       }));
-      const frame = el('div', 'result-matrix-frame');
-      frame.tabIndex = 0;
-      frame.setAttribute('role', 'region');
-      frame.setAttribute('aria-label', t('matrixTitle'));
-      const table = el('table', 'result-matrix');
-      const head = el('thead');
-      const header = el('tr');
-      for (const label of ['trait', ...methods.map(entry => entry.label)]) {
-        const cell = el('th', '', t(label));
-        cell.scope = 'col';
-        header.append(cell);
-      }
-      head.append(header);
-
-      const tbody = el('tbody');
-      for (const { label, estimates } of rows) {
-        const row = el('tr');
-        const trait = el('th', '', label);
-        trait.scope = 'row';
-        const reference = estimates.find(item => validScore(item.reference))?.reference;
-        if (reference !== undefined) trait.append(el('small', '', t('matrixMean', { score: format(reference) })));
-        row.append(trait);
-        for (const { score, status } of estimates) {
-          const cell = el('td');
-          cell.append(el('strong', score === undefined ? 'result-caption' : 'result-score', score === undefined ? '—' : format(score)));
-          cell.append(el('small', '', t(status)));
-          row.append(cell);
-        }
-        tbody.append(row);
-      }
-      const foot = el('tfoot');
-      const evaluation = el('tr');
-      const evaluationTitle = el('th', '', t('matrixEvaluation'));
-      evaluationTitle.scope = 'row';
-      evaluation.append(evaluationTitle);
-      for (const { method } of methods) {
-        const skill = method?.reliability?.skill;
-        const status = !Number.isFinite(skill) ? 'matrixNotEvaluated' : skill > 0 ? 'matrixPositive' : 'matrixNonPositive';
-        const cell = el('td');
-        cell.append(el('small', '', t(status)));
-        evaluation.append(cell);
-      }
-      foot.append(evaluation);
-      table.append(head, tbody, foot);
-      frame.append(table);
-
-      const details = matrixTakeaway(rows, format);
       const available = methods.some(({ method }) => method?.available);
       const lead = textLimited ? t('resultNeedsExample') :
         available ? profileOverview(traits, rows) : t('resultUnavailable');
       const spokenOverview = appendOverview(group, lead, textLimited ? [] : traits, rows,
         { ...context, showProfile: available || Boolean(context.exampleQuotes) });
       if (llm) addFollowup(group, traits, text, onWrite, rows);
-      const comparison = el('details', 'result-methods');
-      const comparisonBody = el('div', 'result-methods-body');
-      comparisonBody.append(el('p', 'result-caption', t('matrixScale')), frame);
-      if (lead !== details) {
-        const takeaway = el('div', 'note result-takeaway');
-        takeaway.append(el('strong', '', t('matrixTakeaway')), el('p', '', details));
-        comparisonBody.append(takeaway);
-      }
-      if (rows.some(row => row.estimates.some(estimate => ['matrixFlat', 'matrixNarrow'].includes(estimate.status)))) {
-        comparisonBody.append(el('p', 'result-caption', t('matrixNote')));
-      }
-      comparison.append(el('summary', '', t('matrixTitle')), comparisonBody);
-      group.append(comparison);
       return spokenOverview;
     }
 
@@ -2378,9 +2260,7 @@
         maximumFractionDigits: 1, signDisplay: 'exceptZero'
       });
       const comparisons = [];
-      report.append(el('h4', '', t('demoTitle')), el('p', 'result-caption', t('demoRule', {
-        gain: number.format(defenseDemo.agreement_min_gain), delta: number.format(defenseDemo.extraversion_max_delta)
-      })), el('p', 'result-caption', t('demoScale')));
+      report.append(el('h4', '', t('demoTitle')), el('p', 'result-caption', t('demoScale')));
       const frame = el('div', 'result-matrix-frame');
       frame.tabIndex = 0;
       frame.setAttribute('role', 'region');
@@ -2395,7 +2275,7 @@
       }
       head.append(header);
       table.append(head);
-      for (const trait of ['agreeableness', 'extraversion']) {
+      for (const trait of Object.keys(TEXT_TRAITS)) {
         const body = el('tbody');
         const traitLabel = TEXT_TRAITS[trait][lang === 'fa' ? 1 : 2][0];
         for (const [index, [key, label]] of MATRIX_METHODS.entries()) {
@@ -2419,14 +2299,10 @@
           }
           const cell = el('td');
           if (original.direction && changed.direction && original.reference === changed.reference) {
-            const agreement = trait === 'agreeableness';
-            const signedDifference = Math.round((original.score - changed.score) * 10) / 10;
-            const passed = agreement ? signedDifference >= defenseDemo.agreement_min_gain :
-              Math.abs(signedDifference) <= defenseDemo.extraversion_max_delta;
-            const check = t(passed ? 'demoPass' : 'demoFail');
-            cell.append(el('bdi', 'result-score', differenceNumber.format(signedDifference)), el('small', '', check));
-            comparisons.push(t('demoSpoken', { trait: traitLabel, method: methodLabel,
-              first: number.format(original.score), second: number.format(changed.score), check }));
+            const difference = Math.round((original.score - changed.score) * 10) / 10;
+            cell.append(el('bdi', 'result-score', differenceNumber.format(difference)));
+            comparisons.push({ difference: Math.abs(difference), summary: t('demoSpoken', { trait: traitLabel,
+              method: methodLabel, first: number.format(original.score), second: number.format(changed.score) }) });
           } else {
             const status = !original.direction ? original.status : !changed.direction ? changed.status : 'matrixUnaligned';
             cell.append(el('strong', '', t('demoNoTest')), el('small', '', t(status)));
@@ -2438,7 +2314,9 @@
       }
       frame.append(table);
       report.append(frame, el('p', 'result-caption', t('demoLimit')));
-      return { report, message: comparisons.join(' ') || t('matrixNone') };
+      const message = comparisons.sort((left, right) => right.difference - left.difference)
+        .slice(0, 3).map(item => item.summary).join(' ');
+      return { report, message: message || t('matrixNone') };
     }
 
     function resultGroup(data, heading, context = {}){
@@ -2449,9 +2327,11 @@
       if (data.mode === 'writing_style' && data.label) {
         const style = (lang === 'en' && STYLE_EN[Number(data.scores?.[0]?.key) - 1]) || data.label;
         message = heading ? t('resultStyle') + ': ' + style : style;
-        group.append(el('p', '', message));
+        const overview = el('div', 'result-overview');
+        overview.append(el('p', '', style), el('small', 'result-caption', t('resultStyleNote')));
+        group.append(overview);
       } else if (data.mode === 'big_five_all') {
-        message = methodMatrix(data, group, context);
+        message = renderBigFive(data, group, context);
       } else {
         const traits = traitResults(data);
         const hasEvidence = traits.some(trait => trait.score !== null || trait.cue);
@@ -2640,37 +2520,6 @@
       document.getElementById('historyCount').textContent = (lang === 'fa' ? 'نمایش: ' : 'Showing: ') + num(visible);
     });
 
-    /* فرمان‌های سریع با Ctrl/Cmd + K */
-    const palette = document.getElementById('commandPalette');
-    const commandList = document.getElementById('commandList');
-    const commandItems = [
-      {fa:'رفتن به کادر متن', en:'Focus text input', run:()=>{input.focus(); input.scrollIntoView({behavior:'smooth',block:'center'});}},
-      {fa:'شروع تحلیل متن', en:'Run analysis', run:()=>runAnalysis()},
-      {fa:'روشن/خاموش کردن مقایسهٔ دو متن', en:'Toggle text comparison', run:()=>{compareBox.checked=!compareBox.checked;applyCompareUI();}},
-      {fa:'رفتن به تاریخچه', en:'Go to history', run:()=>{historyPanel.hidden=false;historyPanel.scrollIntoView({behavior:'smooth'});}},
-      {fa:'تغییر تم روشن/تاریک', en:'Toggle light/dark theme', run:()=>document.getElementById(root.dataset.theme==='dark'?'lightBtn':'darkBtn').click()}
-    ];
-    function openPalette(){
-      if (palette.open) return;
-      commandList.replaceChildren(...commandItems.map(item => {
-        const button = el('button', 'palette-item', item[lang]);
-        button.type = 'button';
-        button.addEventListener('click', () => { palette.close(); item.run(); });
-        return button;
-      }));
-      palette.showModal();
-      commandList.firstElementChild.focus();
-    }
-    document.getElementById('commandBtn').addEventListener('click', openPalette);
-    document.getElementById('commandClose').addEventListener('click', () => palette.close());
-    palette.addEventListener('click', event => { if (event.target === palette) palette.close(); });
-    document.addEventListener('keydown', event => {
-      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k') return;
-      event.preventDefault();
-      if (palette.open) palette.close();
-      else openPalette();
-    });
-
     const runTrial = document.getElementById('runModelTrial');
     const trialStatus = document.getElementById('modelTrialStatus');
     const trialResults = document.getElementById('modelTrialResults');
@@ -2750,7 +2599,6 @@
 
     const usesApi = () => mode.value === 'big_five_llm' || mode.value === 'big_five_all';
     fetch('/api/status').then(r => r.json()).then(state => {
-      apiConfigured = Boolean(state.api_configured);
       apiSpeech = Boolean(state.speech_configured);
       refreshMicrophone();
       runTrial.disabled = !state.model_trial_configured;
@@ -2758,7 +2606,7 @@
       if (!state.api_configured) {
         mode.querySelector('[value="big_five_llm"]').disabled = true;
         mode.querySelector('[value="big_five_all"]').disabled = true;
-        mode.value = 'writing_style';
+        if (mode.selectedOptions[0]?.disabled || !mode.value) mode.value = 'writing_style';
         setup.hidden = false;
         setup.textContent = t('setupMsg');
       }
