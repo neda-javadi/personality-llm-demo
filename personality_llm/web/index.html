@@ -112,6 +112,9 @@
   .hero-copy .eyebrow-free::before{ content:''; flex:none; width:7px; height:7px; border-radius:50%; background:var(--accent); }
   h1{ font-family:var(--font-display); font-weight:800; font-size:clamp(1.7rem, 4.3vw, 2.85rem); line-height:1.4; margin:0 0 9px; }
   .hero-copy p{ margin:0 0 7px; max-width:64ch; color:var(--muted); }
+  .hero-advisors{ display:flex; flex-wrap:wrap; gap:4px 22px; margin:0 0 8px; font-size:.88rem; color:var(--muted); }
+  .hero-advisors div{ display:flex; gap:6px; }
+  .hero-advisors dd{ margin:0; color:var(--text); font-weight:650; }
   .hero-link{
     display:inline-flex; align-items:center; gap:9px; margin-top:9px; padding:4px 12px;
     border:1px solid var(--border-strong); border-radius:8px; background:var(--surface-solid);
@@ -370,7 +373,7 @@
   .result-trait-score-line{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; column-gap:10px; }
   .result-trait-score-line bdi{ white-space:nowrap; }
   .result-trait-status{ display:inline-block; padding:1px 8px; border:1px solid var(--border-strong); border-radius:5px; color:var(--muted); font-size:.73rem; font-weight:700; }
-  .result-trait-status[data-state="text"], .result-trait-status[data-state="estimate"]{ color:var(--accent-strong); background:var(--surface-2); }
+  .result-trait-status[data-state="estimate"]{ color:var(--accent-strong); background:var(--surface-2); }
   .result-trait-status[data-state="mixed"]{ color:var(--text); border-style:dashed; }
   .result-evidence{ margin:4px 0 0; padding:4px 9px; border-inline-start:2px solid var(--accent); background:var(--surface-2); max-width:100%; }
   .result-evidence blockquote{ margin:2px 0 0; white-space:pre-wrap; overflow-wrap:anywhere; font-size:.87rem; }
@@ -682,9 +685,12 @@
 
     <header class="page-hero">
       <div class="hero-copy">
-        <p class="eyebrow-free" data-i18n="eyebrow">هوش مصنوعی و رباتیک</p>
+        <p class="eyebrow-free" data-i18n="university">دانشگاه آزاد اسلامی، واحد الکترونیک</p>
         <h1 data-i18n="h1">آزمایشگاه تحلیل شخصیت فارسی</h1>
-        <p data-i18n="lead">. متن فارسی وارد کنید تا برآورد مدل از پنج عامل شخصیت یا الگوی بیان را ببینید</p>
+        <dl class="hero-advisors">
+          <div><dt data-i18n="advisorLabel">استاد راهنما:</dt><dd data-i18n="advisorName">ساسان حریفی</dd></div>
+          <div><dt data-i18n="coAdvisorLabel">استاد مشاور:</dt><dd data-i18n="coAdvisorName">پریسا رحمانی</dd></div>
+        </dl>
         <a class="hero-link" href="/survey" data-i18n="surveyLink">پرسش‌نامهٔ پژوهش</a>
       </div>
       <svg class="hero-art" viewBox="0 0 240 184" aria-hidden="true" focusable="false">
@@ -881,8 +887,9 @@
         defenseOfflineLabel:'نتیجهٔ از پیش اجراشده · دموی آفلاین', defenseOfflineMeta:'زمان ثبت: {date} · مدل زبانی: {model}',
         defenseOfflineNote:'این گزارش از اجرای قبلی مدل‌ها روی دو متن ساختگی می‌آید. برای متن‌های جدید، اجرای آنلاین لازم است.',
         defenseShowText:'دیدن متن نمونه', defenseOfferOffline:'اگر اینترنت یا API در دسترس نیست، گزارش از پیش اجراشده را باز کن.',
-        eyebrow:'هوش مصنوعی و رباتیک', h1:'آزمایشگاه تحلیل شخصیت فارسی',
-        lead:'یک متن فارسی وارد کنید تا برآورد مدل از پنج عامل شخصیت یا الگوی بیان را ببینید. برای مقایسه، می‌توانید متن دوم را هم وارد کنید.',
+        university:'دانشگاه آزاد اسلامی، واحد الکترونیک', h1:'آزمایشگاه تحلیل شخصیت فارسی',
+        advisorLabel:'استاد راهنما:', advisorName:'ساسان حریفی',
+        coAdvisorLabel:'استاد مشاور:', coAdvisorName:'پریسا رحمانی',
         surveyLink:'پرسش‌نامهٔ پژوهش',
         p1:'متن و روش تحلیل', p2:'نتیجه', aInput:'ورودی تحلیل', aResult:'نتیجهٔ تحلیل', aHistory:'تاریخچهٔ تحلیل‌ها',
         methodLabel:'روش تحلیل', mAll:'پنج عامل شخصیت با هر سه روش (پیشنهادی)', mLlm:'پنج عامل شخصیت با ChatGPT (API)',
@@ -948,20 +955,18 @@
         resultTitle:'برآورد ویژگی‌ها از متن',
         resultUnavailable:'تحلیل این متن در دسترس نیست. دوباره تلاش کنید.', resultStyle:'الگوی غالب بیان', resultStyleNote:'این دسته‌بندی فقط به شیوهٔ بیان همین متن مربوط است.',
         resultAbove:'بالاتر از میانگین نمونه', resultNear:'نزدیک به میانگین نمونه', resultBelow:'پایین‌تر از میانگین نمونه',
-        resultCueNote:'برداشت از متن: {signal}',
         resultBehavior:'برآورد مدل نشانه‌هایی از {signal} دارد.',
         resultOutdated:'ورودی تحلیل تغییر کرده است. برای دیدن نتیجهٔ تازه، «تحلیل متن» را بزنید.',
         resultSameText:'دو متن یکسان‌اند؛ نتیجهٔ یک تحلیل نمایش داده می‌شود.',
         resultNearReading:'برآورد این عامل نزدیک به میانگین نمونهٔ مرجع است.',
         resultNearOverview:'برآورد هر پنج عامل نزدیک به میانگین نمونهٔ مرجع است.',
         resultNearPartial:'برآوردهای قابل‌تفسیر نزدیک به میانگین نمونهٔ مرجع‌اند. برای برخی عامل‌ها برآورد قابل‌تفسیر در دست نیست.',
-        resultTraitUnavailable:'برای این عامل برآورد قابل‌تفسیر در دست نیست.',
         resultNoEstimate:'در این تحلیل، برای هیچ‌یک از پنج عامل برآورد قابل‌تفسیر به دست نیامد.',
         resultLocalLimit:'مدل محلی در ارزیابی نتوانسته نمره‌های افراد را از هم متمایز کند. از خروجی آن نمی‌توان دربارهٔ پنج عامل نتیجه گرفت.',
         resultDisagreement:'روش‌ها برای این عامل دو گرایش متفاوت نشان می‌دهند؛ نتیجهٔ مشترکی به دست نیامد.',
         resultPartial:'یکی از روش‌ها نشانه‌ای از {signal} گزارش کرده؛ برآورد روش دیگر نزدیک به میانگین نمونه است.',
-        resultCueConflict:'برداشت از جمله‌ها و برآورد مدل برای این عامل هم‌جهت نیستند.',
-        resultStateText:'برداشت از جمله‌ها', resultStateEstimate:'برآورد مدل', resultStateMixed:'برداشت‌های متفاوت',
+        resultCueConflict:'شواهد متن با برآورد مدل هم‌جهت نیستند.',
+        resultStateEstimate:'برآورد مدل', resultStateMixed:'برداشت‌های متفاوت',
         resultReport:'گزارش تحلیل متن', resultOverview:'خلاصهٔ تحلیل',
         resultNeedsExample:'این متن برای برآورد ویژگی‌های شخصیت کافی نیست. یک نمونه از رفتار روزمره‌ات بنویس.',
         resultBigFive:'پنج عامل شخصیت (Big Five)',
@@ -1050,8 +1055,9 @@
         defenseOfflineLabel:'Previously run report · Offline demo', defenseOfflineMeta:'Recorded: {date} · Language model: {model}',
         defenseOfflineNote:'This report comes from a previous run on two synthetic texts. New texts require a live run.',
         defenseShowText:'View sample text', defenseOfferOffline:'If internet or API access is down, open the previously run report.',
-        eyebrow:'Artificial intelligence and robotics', h1:'Persian Personality Analysis Lab',
-        lead:'Enter a Persian text to see the model’s estimate of Big Five traits or writing style. Add a second text to compare.',
+        university:'Islamic Azad University, Electronic Branch', h1:'Persian Personality Analysis Lab',
+        advisorLabel:'Supervisor:', advisorName:'Sasan Harifi',
+        coAdvisorLabel:'Advisor:', coAdvisorName:'Parisa Rahmani',
         surveyLink:'Research questionnaire',
         p1:'Text and method', p2:'Result', aInput:'Analysis input', aResult:'Analysis result', aHistory:'Analysis history',
         methodLabel:'Analysis method', mAll:'Big Five with all three methods (recommended)', mLlm:'Big Five with ChatGPT (API)',
@@ -1117,20 +1123,18 @@
         resultTitle:'Trait estimates from the text',
         resultUnavailable:'This analysis is unavailable. Please try again.', resultStyle:'Dominant writing pattern', resultStyleNote:'This classification describes the writing in this text.',
         resultAbove:'Above the sample average', resultNear:'Close to the sample average', resultBelow:'Below the sample average',
-        resultCueNote:'Reading of the text: {signal}',
         resultBehavior:'The model estimate suggests {signal}.',
         resultOutdated:'The analysis input changed. Select “Analyze text” for a new result.',
         resultSameText:'The texts are identical, so only one analysis is shown.',
         resultNearReading:'The estimate for this trait is close to the reference sample average.',
         resultNearOverview:'The estimates for all five traits are close to their reference sample averages.',
         resultNearPartial:'The interpretable estimates are close to their reference sample averages. Some traits have no interpretable estimate.',
-        resultTraitUnavailable:'There is no interpretable estimate for this trait.',
         resultNoEstimate:'This analysis produced no interpretable estimates for any of the five traits.',
         resultLocalLimit:'In evaluation, the local model could not distinguish people’s scores. Its output does not support a conclusion about the five traits.',
         resultDisagreement:'The methods point in opposite directions on this trait, so there is no shared conclusion.',
         resultPartial:'One method suggests {signal}; the other estimate is close to the sample average.',
-        resultCueConflict:'The reading of the wording and the model estimate point in different directions.',
-        resultStateText:'From the wording', resultStateEstimate:'Model estimate', resultStateMixed:'Mixed readings',
+        resultCueConflict:'The text evidence and model estimate point in different directions.',
+        resultStateEstimate:'Model estimate', resultStateMixed:'Mixed readings',
         resultReport:'Text analysis report', resultOverview:'Summary',
         resultNeedsExample:'This text does not give enough evidence to estimate personality traits. Describe an example of your everyday behavior.',
         resultBigFive:'Big Five personality traits',
@@ -1945,7 +1949,7 @@
       neuroticism: ['تمایل به تجربهٔ نگرانی یا هیجان‌های ناخوشایند، به‌ویژه در موقعیت‌های پرفشار.', 'Tendency to experience worry or other unpleasant emotions, especially in stressful situations.']
     };
     const RESULT_STATES = {
-      text: 'resultStateText', estimate: 'resultStateEstimate', mixed: 'resultStateMixed'
+      estimate: 'resultStateEstimate', mixed: 'resultStateMixed'
     };
 
     const RESULT_DIRECTION = { above: 'resultAbove', near: 'resultNear', below: 'resultBelow' };
@@ -2009,7 +2013,7 @@
     function traitReading(key, trait, directions){
       const [direction] = [...directions].filter(value => value !== 'near');
       const cue = trait?.cue;
-      const note = cue && t('resultCueNote', { signal: traitPhrase(key, cue) });
+      const note = cue && traitPhrase(key, cue, true);
       if (directions.has('above') && directions.has('below')) {
         return { state: 'mixed', headline: t('resultDisagreement'), note };
       }
@@ -2023,7 +2027,7 @@
       if (cue) return { state: 'text', direction: cue, headline: traitPhrase(key, cue, true) };
       if (direction) return { state: 'estimate', direction, headline: t('resultBehavior', { signal: traitPhrase(key, direction) }) };
       return directions.has('near') ? { state: 'near', headline: t('resultNearReading') } :
-        { state: 'unclear', headline: t('resultTraitUnavailable') };
+        { state: 'unclear' };
     }
 
     document.addEventListener('pointerdown', event => {
@@ -2108,7 +2112,7 @@
         const entry = el('div');
         const heading = traitHeading(key, label);
         const description = el('dd');
-        description.append(el('p', '', headline));
+        if (headline) description.append(el('p', '', headline));
         if (RESULT_STATES[state]) {
           const status = el('span', 'result-trait-status', t(RESULT_STATES[state]));
           status.dataset.state = state;
