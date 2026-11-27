@@ -375,8 +375,6 @@
   .result-trait-status{ display:inline-block; padding:1px 8px; border:1px solid var(--border-strong); border-radius:5px; color:var(--muted); font-size:.73rem; font-weight:700; }
   .result-trait-status[data-state="estimate"]{ color:var(--accent-strong); background:var(--surface-2); }
   .result-trait-status[data-state="mixed"]{ color:var(--text); border-style:dashed; }
-  .result-evidence{ margin:4px 0 0; padding:4px 9px; border-inline-start:2px solid var(--accent); background:var(--surface-2); max-width:100%; }
-  .result-evidence blockquote{ margin:2px 0 0; white-space:pre-wrap; overflow-wrap:anywhere; font-size:.87rem; }
   .result-followup, .result-followup-controls{ display:grid; gap:8px; }
   .result-followup textarea{ width:100%; min-height:4.8rem; }
   .result-followup button{ justify-self:start; }
@@ -895,7 +893,7 @@
         p1:'متن و روش تحلیل', p2:'نتیجه', aInput:'ورودی تحلیل', aResult:'نتیجهٔ تحلیل', aHistory:'تاریخچهٔ تحلیل‌ها',
         methodLabel:'روش تحلیل', mAll:'پنج عامل شخصیت با هر سه روش (پیشنهادی)', mLlm:'پنج عامل شخصیت با ChatGPT (API)',
         mStyle:'الگوی غالب بیان (مدل آفلاین)', mTrained:'پنج عامل شخصیت با مدل آموزش‌دیده محلی',
-        privacy:'متن برای تحلیل، یافتن شاهد متنی و در صورت نیاز ترجمه، به API ارسال می‌شود.',
+        privacy:'متن برای تحلیل و در صورت نیاز ترجمه به API ارسال می‌شود.',
         setupMsg:'تحلیل آنلاین تنظیم نشده است. روش «الگوی غالب بیان» بدون کلید API اجرا می‌شود.',
         trainedSetup:'فایل مدل فارسی پنج عامل روی این سرور پیدا نشد. برای اجرای آفلاین، نسخهٔ محلی پروژه را با فایل مدل باز کنید.',
         compareToggle:'مقایسهٔ دو متن',
@@ -975,9 +973,6 @@
         resultProfileIntro:'هر کارت برداشت از متن و نمرهٔ مدل از ۱۰۰ را نشان می‌دهد.',
         resultScoreValue:'{score} از ۱۰۰',
         resultTraitHelp:'توضیح {trait}',
-        resultEvidenceQuote:'عبارت از متن شما',
-        demoEvidenceQuote:'عبارت از متن نمونه',
-        demoEvidenceNote:'عبارت‌های داخل کارت‌ها از پیش برای توضیح هر عامل از متن نمونه انتخاب شده‌اند. نتیجه‌های تحلیل از اجرای مدل‌ها به دست می‌آیند.',
         followupTitle:'سؤال تکمیلی دربارهٔ {trait}', followupWrite:'افزودن پاسخ و تحلیل دوباره',
         followupPlaceholder:'یک نمونه از رفتار خودت بنویس…',
         followupStale:'متن یا نوع تحلیل تغییر کرده است. اول متن فعلی را دوباره تحلیل کن.',
@@ -988,11 +983,10 @@
         followupOpenness:'آخرین باری که ایده یا تجربهٔ تازه‌ای را امتحان کردی چه اتفاقی افتاد؟',
         followupNeuroticism:'آخرین بار که تحت فشار بودی چه احساسی داشتی و چه واکنشی نشان دادی؟',
         defenseDemoBtn:'نمونهٔ مقایسه برای دفاع', demoTitle:'مقایسهٔ پنج عامل در دو متن',
-        demoNoTest:'قابل مقایسه نیست',
-        demoScale:'نمره‌ها از ۱۰۰ هستند. اختلاف فقط وقتی نشان داده می‌شود که دو نمره قابل مقایسه باشند.',
+        demoScale:'نمره‌ها از ۱۰۰ هستند. ستون اختلاف، نمرهٔ متن دوم را از نمرهٔ متن اول در همان روش کم می‌کند.',
         demoDetails:'تحلیل جداگانهٔ {text}',
         demoSpoken:'در «{trait}»، {method} به متن اول {first} و به متن دوم {second} امتیاز داد.',
-        demoLimit:'این مقایسه فقط رفتار مدل روی همین دو متن را نشان می‌دهد.',
+        demoLimit:'این اختلاف‌ها مربوط به نمره‌های مدل برای همین دو متن‌اند و تفاوت قطعی شخصیت را نشان نمی‌دهند.',
         resultSummary:'برجسته‌ترین برداشت‌ها از این متن: {signals}.',
         resultMixed:'برای {traits}، برداشت‌ها یکسان نبودند.',
         matrixDataset:'مدل دیتاست', matrixLlm:'مدل زبانی', matrixQuestionnaire:'مدل پرسش‌نامه',
@@ -1000,7 +994,7 @@
         matrixLimited:'شواهد متنی محدود', matrixResearch:'روش در ارزیابی بهتر از حدس میانگین نبود', matrixUnaligned:'مرجع مقایسه وجود ندارد',
         matrixWeakTrait:'صرفاً پژوهشی',
         matrixNotEvaluated:'ارزیابی ثبت نشده',
-        matrixNone:'نمره‌های ثبت‌شده برای نتیجه‌گیری مقایسه‌ای کافی نیستند.',
+        matrixNone:'برای محاسبهٔ اختلاف، هر دو متن باید در یک روش نمره داشته باشند.',
         hCmp:'مقایسهٔ دو متن', personA:'متن اول', personB:'متن دوم',
         cmpTitle:'🕸 مقایسهٔ نمره‌های عددی روش‌ها', score:'نمره', trait:'ویژگی', diff:'اختلاف (الف − ب)', showTable:'📋 نمایش اعداد (جدول)',
         agreeTitle:'🤝 توافق روش‌ها', agreeNote:'بر اساس میانگین فاصلهٔ بیشینه و کمینهٔ نمرهٔ روش‌ها در هر ویژگی. نمره‌های مشابه ممکن است خطای مشترک داشته باشند.',
@@ -1064,7 +1058,7 @@
         p1:'Text and method', p2:'Result', aInput:'Analysis input', aResult:'Analysis result', aHistory:'Analysis history',
         methodLabel:'Analysis method', mAll:'Big Five with all three methods (recommended)', mLlm:'Big Five with ChatGPT (API)',
         mStyle:'Dominant writing pattern (offline model)', mTrained:'Big Five with locally trained model',
-        privacy:'The text is sent to an API for analysis, finding a supporting quote, and translation when needed.',
+        privacy:'The text is sent to an API for analysis and translation when needed.',
         setupMsg:'Online analysis is not configured. The dominant writing pattern works without an API key.',
         trainedSetup:'This server could not find the Persian Big Five model. For offline analysis, run the local project with the model file.',
         compareToggle:'Compare two texts',
@@ -1144,9 +1138,6 @@
         resultProfileIntro:'Each card shows what the text suggests and the model score out of 100.',
         resultScoreValue:'{score} out of 100',
         resultTraitHelp:'About {trait}',
-        resultEvidenceQuote:'Excerpt from your text',
-        demoEvidenceQuote:'Excerpt from the sample text',
-        demoEvidenceNote:'The excerpts were selected in advance to illustrate each trait in the sample. The analysis results come from running the models.',
         followupTitle:'Follow-up on {trait}', followupWrite:'Add answer and analyze again',
         followupPlaceholder:'Describe one example of your behavior…',
         followupStale:'The text or analysis mode changed. Analyze the current text first.',
@@ -1157,11 +1148,10 @@
         followupOpenness:'What happened the last time you tried a new idea or experience?',
         followupNeuroticism:'How did you feel and respond the last time you were under pressure?',
         defenseDemoBtn:'Load defense comparison', demoTitle:'Big Five comparison for two texts',
-        demoNoTest:'Not comparable',
-        demoScale:'Scores are out of 100. Differences appear where the two scores are comparable.',
+        demoScale:'Scores are out of 100. The difference subtracts the second text’s score from the first within the same method.',
         demoDetails:'Individual analysis: {text}',
         demoSpoken:'For {trait}, the {method} scored text one {first} and text two {second}.',
-        demoLimit:'This checks the model on these two texts only.',
+        demoLimit:'These differences describe the model scores for these two texts. They do not establish differences in personality.',
         resultSummary:'The clearest findings from this text: {signals}.',
         resultMixed:'The readings for {traits} differ.',
         matrixDataset:'Dataset model', matrixLlm:'Language model', matrixQuestionnaire:'Questionnaire model',
@@ -1169,7 +1159,7 @@
         matrixLimited:'Limited text evidence', matrixResearch:'Method did not beat the mean baseline', matrixUnaligned:'No valid comparison reference',
         matrixWeakTrait:'Research use only',
         matrixNotEvaluated:'No evaluation recorded',
-        matrixNone:'The recorded estimates do not support a comparison.',
+        matrixNone:'Both texts need scores from the same method to calculate a difference.',
         hCmp:'Compare two texts', personA:'Text one', personB:'Text two',
         cmpTitle:'🕸 Numerical scores by method', score:'Score', trait:'Trait', diff:'Difference (A − B)', showTable:'📋 Show numbers (table)',
         agreeTitle:'🤝 Method agreement', agreeNote:'Based on the mean gap between the highest and lowest method score per trait. Similar scores can reflect similar systematic errors.',
@@ -1416,8 +1406,7 @@
     }
     compareBox.addEventListener('change', applyCompareUI);
     const defenseDemo = JSON.parse(document.getElementById('defenseDemoData').textContent);
-    const demoQuotes = defenseDemo.texts;
-    const demoTexts = demoQuotes.map(passages => Object.values(passages).join(' '));
+    const demoTexts = defenseDemo.texts.map(passages => Object.values(passages).join(' '));
     const rawSnapshot = JSON.parse(document.getElementById('defenseSnapshot').textContent);
     const defenseSnapshot = rawSnapshot?.version === 1 &&
       JSON.stringify(rawSnapshot.sample) === JSON.stringify(defenseDemo) &&
@@ -1982,30 +1971,9 @@
       });
     }
 
-    function strongestTextTraits(traits){
-      return traits
-        .filter(({ cue, direction }) => cue && (!direction || direction === 'near' || cue === direction))
-        .sort((first, second) => second.strength - first.strength)
-        .slice(0, 2);
-    }
-
     function traitPhrase(key, direction, standalone = false){
       const phrase = TEXT_TRAITS[key][lang === 'fa' ? 1 : 2][direction === 'above' ? 2 : 1];
       return lang === 'fa' || standalone ? phrase : phrase.toLowerCase();
-    }
-
-    function renderWitness(slot, witness, text, traits){
-      if (!slot || !witness?.quote || !text?.includes(witness.quote)) return;
-      const trait = strongestTextTraits(traits).find(item => item.key === witness.key && item.cue === witness.direction);
-      if (trait?.key !== slot.dataset.trait) return;
-      fillQuote(slot, witness.quote, 'resultEvidenceQuote');
-    }
-
-    function fillQuote(slot, excerpt, caption){
-      const quote = el('blockquote', '', excerpt);
-      quote.dir = 'auto';
-      slot.replaceChildren(el('figcaption', 'result-caption', t(caption)), quote);
-      slot.hidden = false;
     }
 
     function traitDirections(trait, row){
@@ -2097,7 +2065,7 @@
       return list.childElementCount ? list : null;
     }
 
-    function appendOverview(group, message, traits = [], scoreRows, { text, witness, exampleQuotes, showProfile = true } = {}){
+    function appendOverview(group, message, traits = [], scoreRows, { showProfile = true } = {}){
       const overview = el('section', 'result-overview');
       overview.append(el('h4', '', t('resultOverview')), el('p', '', message));
       group.append(overview);
@@ -2105,7 +2073,6 @@
 
       const profile = el('dl', 'result-profile');
       const number = resultNumber();
-      const witnessTraits = new Set(text && !exampleQuotes ? strongestTextTraits(traits).map(trait => trait.key) : []);
       for (const [key, [, fa, en]] of Object.entries(TEXT_TRAITS)) {
         const label = (lang === 'fa' ? fa : en)[0];
         const trait = traits.find(trait => trait.key === key);
@@ -2124,23 +2091,12 @@
         if (note) description.append(el('p', 'result-caption', note));
         const scores = row && traitScores(row.estimates, number);
         if (scores) description.append(scores);
-        const excerpt = exampleQuotes?.[key];
-        const exampleQuote = excerpt && text?.includes(excerpt);
-        if (exampleQuote || witnessTraits.has(key)) {
-          const slot = el('figure', 'result-evidence');
-          slot.dataset.trait = key;
-          slot.hidden = true;
-          if (exampleQuote) fillQuote(slot, excerpt, 'demoEvidenceQuote');
-          else renderWitness(slot, witness, text, traits);
-          description.append(slot);
-        }
         entry.append(heading, description);
         profile.append(entry);
       }
       const profileCard = el('section', 'result-profile-card');
       const intro = el('div', 'result-profile-intro');
       intro.append(el('h4', '', t('resultBigFive')), el('p', 'result-caption', t('resultProfileIntro')));
-      if (exampleQuotes) intro.append(el('p', 'result-caption', t('demoEvidenceNote')));
       profileCard.append(intro, profile);
       group.append(profileCard);
       return message;
@@ -2255,7 +2211,7 @@
       const lead = textLimited ? t('resultNeedsExample') :
         available ? profileOverview(traits, rows) : t('resultUnavailable');
       const spokenOverview = appendOverview(group, lead, textLimited ? [] : traits, rows,
-        { ...context, showProfile: available || Boolean(context.exampleQuotes) });
+        { showProfile: available });
       if (llm) addFollowup(group, traits, text, onWrite, rows);
       return spokenOverview;
     }
@@ -2298,21 +2254,22 @@
           name.scope = 'row';
           row.append(name);
           const methods = [first, second].map(data => data.methods?.find(item => item.key === key));
-          const [original, changed] = methods.map(method => methodEstimate(method, trait));
-          for (const { outputScore } of [original, changed]) {
+          const estimates = methods.map(method => methodEstimate(method, trait));
+          const [firstScore, secondScore] = estimates.map(estimate => estimate.outputScore);
+          for (const outputScore of [firstScore, secondScore]) {
             const score = el('td');
             score.append(el('bdi', '', validScore(outputScore) ? number.format(outputScore) : '—'));
             row.append(score);
           }
           const cell = el('td');
-          if (original.direction && changed.direction && original.reference === changed.reference) {
-            const difference = Math.round((original.score - changed.score) * 10) / 10;
+          if (validScore(firstScore) && validScore(secondScore)) {
+            const difference = Math.round((firstScore - secondScore) * 10) / 10;
             cell.append(el('bdi', 'result-score', differenceNumber.format(difference)));
             comparisons.push({ difference: Math.abs(difference), summary: t('demoSpoken', { trait: traitLabel,
-              method: methodLabel, first: number.format(original.score), second: number.format(changed.score) }) });
+              method: methodLabel, first: number.format(firstScore), second: number.format(secondScore) }) });
           } else {
-            const status = !original.direction ? original.status : !changed.direction ? changed.status : 'matrixUnaligned';
-            cell.append(el('strong', '', t('demoNoTest')), el('small', '', t(status)));
+            const missing = estimates.find(estimate => !validScore(estimate.outputScore));
+            cell.append(el('span', '', '—'), el('small', '', t(missing.status)));
           }
           row.append(cell);
           body.append(row);
@@ -2350,13 +2307,13 @@
         const rows = Object.keys(TEXT_TRAITS).map(key => ({
           key, estimates: [{ methodLabel, ...methodEstimate(method, key) }]
         }));
-        message = appendOverview(group, lead, traits, rows, context);
+        message = appendOverview(group, lead, traits, rows);
         if (data.mode === 'big_five_llm') addFollowup(group, traits, context.text, context.onWrite);
       }
       return { group, message: heading ? heading + ': ' + message : message };
     }
 
-    function buildResult(data, second, { texts = [], witnesses = [], onWrite = [], demo = false, sameText = false, snapshot } = {}){
+    function buildResult(data, second, { texts = [], onWrite = [], demo = false, sameText = false, snapshot } = {}){
       const section = el('section', 'plain-result');
       const matrix = data.mode === 'big_five_all' || second?.mode === 'big_five_all';
       const title = t(second ? 'hCmp' : matrix ? 'resultReport' : data.mode === 'writing_style' ? 'resultStyle' : 'resultTitle');
@@ -2373,7 +2330,7 @@
       const container = el('div', matrix ? 'result-groups result-groups--stacked' : 'result-groups');
       const entries = second ? [[data, t('personA')], [second, t('personB')]] : [[data, null]];
       const groups = entries.map(([entry, heading], index) => resultGroup(entry, heading, {
-        text: texts[index], witness: witnesses[index], exampleQuotes: demo ? demoQuotes[index] : undefined,
+        text: texts[index],
         onWrite: demo ? undefined : onWrite[index]
       }));
       if (snapshot) groups.forEach(({ group }, index) => {
@@ -2688,34 +2645,6 @@
       };
     }
 
-    function showAnalysis(entries, texts, onWrite, { demo, sameText }){
-      const witnesses = [];
-      const render = () => buildResult(entries[0], entries[1], { texts, witnesses, onWrite, demo, sameText });
-      showResult(render);
-      if (demo) return;
-      entries.forEach(async (entry, index) => {
-        if (entry.mode !== 'big_five_all' && entry.mode !== 'big_five_llm') return;
-        const traits = traitResults(entry);
-        const cues = strongestTextTraits(traits).map(({ key, cue }) => ({ key, direction: cue }));
-        if (!cues.length) return;
-        try {
-          const response = await fetch('/api/evidence', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ text: texts[index], traits: cues })
-          });
-          if (!response.ok) return;
-          const { evidence } = await response.json();
-          witnesses[index] = evidence;
-          if (lastBuild === render) {
-            const group = result.querySelectorAll('.result-group')[index];
-            const slot = group && Array.from(group.querySelectorAll('.result-evidence'))
-              .find(item => item.dataset.trait === evidence?.key);
-            renderWitness(slot, evidence, texts[index], traits);
-          }
-        } catch {}
-      });
-    }
-
     function normalizeAnalysisText(text){
       const letters = { 'ي': 'ی', 'ك': 'ک', 'ى': 'ی', 'ة': 'ه', 'ۀ': 'ه' };
       return text.replace(/[يكىةۀ]/g, letter => letters[letter])
@@ -2752,8 +2681,9 @@
           callPredict(text, method, !comparing && historyEnabled && saveBox.checked, controller.signal)));
         if (liveAnalysis !== controller || !isCurrentInput(requestInput)) return;
         setProgressStage(2);
-        showAnalysis(entries, analysisTexts, analysisTexts.map((text, index) =>
-          followupWriter(index ? input2 : input, text, method, comparing)), { demo, sameText });
+        const onWrite = analysisTexts.map((text, index) =>
+          followupWriter(index ? input2 : input, text, method, comparing));
+        showResult(() => buildResult(entries[0], entries[1], { texts: analysisTexts, onWrite, demo, sameText }));
         analyzedInput = requestInput;
         if (entries[0].history_id) loadHistory();
       } catch (error) {
