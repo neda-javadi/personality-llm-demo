@@ -497,15 +497,15 @@
   .history-search{flex:1; min-width:220px; margin:0; padding:10px 13px; border:1px solid var(--border); border-radius:11px; background:var(--surface-2); color:var(--text); font:inherit; font-size:.88rem}
   .history-count{font-size:.78rem; color:var(--muted); white-space:nowrap}
   .history-item[hidden]{display:none!important}
-  .palette-backdrop{position:fixed; inset:0; z-index:1000; display:grid; place-items:start center; padding: min(16vh,120px) 16px 24px; background:rgba(8,5,10,.68); backdrop-filter:blur(8px)}
+  .palette-dialog{position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none; margin:0; padding:min(16vh,120px) 16px 24px; border:0; background:transparent; color:inherit}
+  .palette-dialog[open]{display:grid; place-items:start center}
+  .palette-dialog::backdrop{background:rgba(14,23,23,.6)}
   .palette{width:min(560px,100%); max-height:min(70vh,620px); overflow:auto; border:1px solid var(--border-strong); border-radius:18px; background:var(--surface-solid); box-shadow:0 28px 90px rgba(0,0,0,.45); padding:14px}
-  .palette-head{display:flex; align-items:center; gap:10px; padding:4px 4px 12px; border-bottom:1px solid var(--border)}
-  .palette-head input{flex:1; min-width:0; border:0; outline:0; background:transparent; color:var(--text); font:inherit; font-size:1rem}
-  .palette-head kbd{font: .72rem var(--font); color:var(--muted); border:1px solid var(--border-strong); border-radius:6px; padding:2px 6px}
+  .palette-head{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:4px 4px 12px; border-bottom:1px solid var(--border)}
+  .palette-head h2{margin:0; font-size:1rem}
   .palette-list{display:grid; gap:5px; padding-top:10px}
-  .palette-item{display:flex; justify-content:space-between; align-items:center; gap:12px; width:100%; text-align:start; padding:11px 12px; color:var(--text); background:transparent; border:1px solid transparent; border-radius:10px; font:inherit; cursor:pointer}
+  .palette-item{width:100%; text-align:start; padding:10px 12px; color:var(--text); background:transparent; border:1px solid transparent; border-radius:8px; font:inherit; cursor:pointer}
   .palette-item:hover,.palette-item:focus-visible{background:var(--surface-2); border-color:var(--border)}
-  .palette-item small{color:var(--muted); font-size:.74rem}
   .progress-steps{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:18px 0 8px}
   .progress-step{display:flex; align-items:center; gap:8px; color:var(--muted); font-size:.78rem; padding:9px 10px; border:1px solid var(--border); border-radius:10px; background:var(--surface-2)}
   .progress-step i{width:8px;height:8px;border-radius:50%;background:var(--border-strong); flex:none}
@@ -562,7 +562,7 @@
     body{ background:#fff; font-size:13px; }
     body::before, body::after{ display:none; }
     main{ padding:0; max-width:none; }
-    .topbar, header, .console > .panel:first-child, #historyPanel, footer, .tabs, .result-actions, .tab-raw, .toolbar{ display:none!important; }
+    .topbar, header, .console > .panel:first-child, #historyPanel, footer, .tabs, .result-actions, .tab-raw, .toolbar, .palette-dialog{ display:none!important; }
     .print-only{ display:block; margin-bottom:14px; border-bottom:2px solid var(--accent); padding-bottom:8px; }
     .print-only h1{ font-size:1.6rem; -webkit-text-fill-color:initial; background:none; color:#1d1d1d; margin:0; }
     .print-only p{ margin:2px 0 0; color:#555; font-size:.85rem; }
@@ -697,7 +697,7 @@
     <div class="topbar">
       <div class="brand"><b data-i18n="name">ندا جوادی</b><span data-i18n="brandSub">پژوهش کارشناسی ارشد</span></div>
       <div class="toolbar">
-        <button type="button" class="tbtn command-trigger" id="commandBtn" title="دسترسی سریع"><span data-i18n="quickActions">دسترسی سریع</span> <kbd>Ctrl K</kbd></button>
+        <button type="button" class="tbtn command-trigger" id="commandBtn" aria-haspopup="dialog" aria-controls="commandPalette"><span data-i18n="quickActions">دسترسی سریع</span> <kbd aria-hidden="true">Ctrl K</kbd></button>
         <button type="button" class="tbtn" id="langBtn" data-i18n-title="tLang" title="تغییر زبان رابط"><span id="langLabel">EN</span></button>
         <button type="button" class="tbtn" id="presentBtn" aria-pressed="false" data-i18n-title="tPresentTip" title=""><span data-i18n="tPresent">حالت ارائه</span></button>
         <button type="button" class="tbtn" id="liteBtn" aria-pressed="false" data-i18n-title="tLiteTip" title=""><span data-i18n="tLite">حالت سبک</span></button>
@@ -880,12 +880,15 @@
       <div id="historyList"></div>
     </section>
 
-    <div class="palette-backdrop" id="commandPalette" hidden>
-      <div class="palette" role="dialog" aria-modal="true" aria-label="دسترسی سریع">
-        <div class="palette-head"><span aria-hidden="true">⌕</span><input id="commandSearch" type="search" placeholder="چه کاری انجام دهم؟" autocomplete="off"><kbd>Esc</kbd></div>
+    <dialog class="palette-dialog" id="commandPalette" aria-labelledby="commandTitle">
+      <div class="palette">
+        <div class="palette-head">
+          <h2 id="commandTitle" data-i18n="quickActions">دسترسی سریع</h2>
+          <button type="button" class="small" id="commandClose" data-fa="بستن" data-en="Close">بستن</button>
+        </div>
         <div class="palette-list" id="commandList"></div>
       </div>
-    </div>
+    </dialog>
 
     <footer>
       <div class="who" data-i18n="name">ندا جوادی</div>
@@ -1080,7 +1083,7 @@
         llmRaw:'برآورد متنی پیش از کالیبراسیون: {score} از ۱۰۰',
         noRankedTraits:'این روش در دادهٔ ارزیابی هیچ‌یک از ویژگی‌ها را به‌اندازهٔ کافی تفکیک نکرده است.',
         relUnit:' امتیاز از میانگین',
-        actSpeak:'خواندن خلاصه', actStop:'توقف پخش', actCard:'دانلود کارت شخصیت', actPrint:'چاپ نتیجه',
+        actSpeak:'خواندن خلاصه', actStop:'توقف پخش', actCard:'دانلود کارت شخصیت',
         lvl_low:'اطمینان پایین', lvl_medium:'اطمینان متوسط', lvl_high:'اطمینان بالا',
         rankedTraits:'ویژگی‌های قابل‌رتبه‌بندی: {n} از ۵.',
         traitFlat:'ثابت', traitFlatTip:'کالیبراسیون این ویژگی را ثابت کرده است؛ همهٔ متون تقریباً همین نمره را می‌گیرند و فقط میانگین گزارش می‌شود.',
@@ -1091,7 +1094,7 @@
         insufficient:'شواهد این متن برای برآورد قابل‌اتکا کافی نیست؛ نوشته‌های بیشتری از همان فرد وارد کنید.',
         confidence:'کفایت شواهد به اعلام خود مدل: {n}٪ (کالیبره نشده)',
         savedNote:'این تحلیل در تاریخچهٔ محلی ذخیره شد.',
-        rPdf:'📄 گزارش PDF', rCsv:'📑 خروجی CSV', rHtml:'🖨 گزارش قابل‌چاپ',
+        rPdf:'📄 گزارش PDF', rCsv:'📑 خروجی CSV', rHtml:'گزارش HTML',
         hTitle:'🗂 تاریخچهٔ تحلیل‌ها', hClear:'پاک‌کردن همهٔ تاریخچه', hCompare:'🆚 مقایسهٔ دو مورد انتخاب‌شده',
         hNote:'متن و نتیجه فقط روی همین رایانه ذخیره می‌شود. هر مورد را می‌توانید جداگانه حذف کنید.',
         hEmpty:'هنوز تحلیلی ذخیره نشده است.', hDelete:'🗑 حذف', hRestore:'↩ بازگردانی متن', hPick:'انتخاب برای مقایسه',
@@ -1268,7 +1271,7 @@
         llmRaw:'Text estimate before calibration: {score} out of 100',
         noRankedTraits:'In evaluation, this method could not meaningfully distinguish scores on any trait.',
         relUnit:' pts from mean',
-        actSpeak:'Read summary', actStop:'Stop playback', actCard:'Download personality card', actPrint:'Print result',
+        actSpeak:'Read summary', actStop:'Stop playback', actCard:'Download personality card',
         lvl_low:'Low confidence', lvl_medium:'Medium confidence', lvl_high:'High confidence',
         rankedTraits:'Rankable traits: {n} of 5.',
         traitFlat:'Fixed', traitFlatTip:'Calibration collapsed this trait to a constant: every text gets nearly the same score and only the mean is reported.',
@@ -1279,7 +1282,7 @@
         insufficient:'The evidence in this text is not enough for a reliable estimate; enter more writing from the same person.',
         confidence:'Evidence sufficiency as stated by the model itself: {n}% (uncalibrated)',
         savedNote:'This analysis was saved to the local history.',
-        rPdf:'📄 PDF report', rCsv:'📑 CSV export', rHtml:'🖨 Printable report',
+        rPdf:'📄 PDF report', rCsv:'📑 CSV export', rHtml:'HTML report',
         hTitle:'🗂 Analysis history', hClear:'Clear all history', hCompare:'🆚 Compare the two selected',
         hNote:'Text and results are stored only on this computer. You can delete each item separately.',
         hEmpty:'No analysis has been saved yet.', hDelete:'🗑 Delete', hRestore:'↩ Restore text', hPick:'Select to compare',
@@ -1411,7 +1414,7 @@
     presentBtn.addEventListener('click', () => applyPresent(!body.classList.contains('present')));
     document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement && body.classList.contains('present')) applyPresent(false);});
     document.addEventListener('keydown', e => {
-      if (e.key !== 'Escape') return;
+      if (e.key !== 'Escape' || palette.open) return;
       if (activeTraitHelp) activeTraitHelp.close();
       else if (body.classList.contains('present')) applyPresent(false);
     });
@@ -2574,7 +2577,7 @@
       return { group, message: heading ? heading + ': ' + message : message };
     }
 
-    function buildResult(data, second, printable = true, { texts = [], witnesses = [], onWrite = [], demo = false, sameText = false, snapshot } = {}){
+    function buildResult(data, second, { texts = [], witnesses = [], onWrite = [], demo = false, sameText = false, snapshot } = {}){
       const section = el('section', 'plain-result');
       const matrix = data.mode === 'big_five_all' || second?.mode === 'big_five_all';
       const title = t(second ? 'hCmp' : matrix ? 'resultReport' : data.mode === 'writing_style' ? 'resultStyle' : 'resultTitle');
@@ -2634,13 +2637,7 @@
         if (apiSpeech && lang === 'fa') actions.append(el('p', 'result-caption', t('speechApiNotice')));
         actions.append(speechStatus);
       }
-      if (printable) {
-        const print = el('button', 'small', t('actPrint'));
-        print.type = 'button';
-        print.addEventListener('click', () => window.print());
-        actions.append(print);
-      }
-      section.append(actions);
+      if (actions.childElementCount) section.append(actions);
       if (comparison) section.append(container);
       return section;
     }
@@ -2679,7 +2676,7 @@
           return response.json();
         }));
         const [first, second] = records.map(record => record.result || record);
-        histCompare.append(buildResult(first, second, false, { texts: records.map(record => record.text) }));
+        histCompare.append(buildResult(first, second, { texts: records.map(record => record.text) }));
       } catch (e) {
         histCompare.append(el('div', 'note', t('hCmpFail')));
       }
@@ -2753,35 +2750,34 @@
 
     /* فرمان‌های سریع با Ctrl/Cmd + K */
     const palette = document.getElementById('commandPalette');
-    const commandSearch = document.getElementById('commandSearch');
     const commandList = document.getElementById('commandList');
     const commandItems = [
-      {icon:'✍️', fa:'رفتن به کادر متن', en:'Focus text input', hint:'input', run:()=>{input.focus(); input.scrollIntoView({behavior:'smooth',block:'center'});}},
-      {icon:'🔍', fa:'شروع تحلیل متن', en:'Run analysis', hint:'Enter', run:()=>runAnalysis()},
-      {icon:'🆚', fa:'روشن/خاموش کردن مقایسهٔ دو متن', en:'Toggle text comparison', run:()=>{compareBox.checked=!compareBox.checked;applyCompareUI();}},
-      {icon:'🗂', fa:'رفتن به تاریخچه', en:'Go to history', run:()=>{historyPanel.hidden=false;historyPanel.scrollIntoView({behavior:'smooth'});}},
-      {icon:'🌗', fa:'تغییر تم روشن/تاریک', en:'Toggle light/dark theme', run:()=>document.getElementById(root.dataset.theme==='dark'?'lightBtn':'darkBtn').click()},
-      {icon:'📽', fa:'فعال/غیرفعال کردن حالت ارائه', en:'Toggle presentation mode', run:()=>presentBtn.click()}
+      {fa:'رفتن به کادر متن', en:'Focus text input', run:()=>{input.focus(); input.scrollIntoView({behavior:'smooth',block:'center'});}},
+      {fa:'شروع تحلیل متن', en:'Run analysis', run:()=>runAnalysis()},
+      {fa:'روشن/خاموش کردن مقایسهٔ دو متن', en:'Toggle text comparison', run:()=>{compareBox.checked=!compareBox.checked;applyCompareUI();}},
+      {fa:'رفتن به تاریخچه', en:'Go to history', run:()=>{historyPanel.hidden=false;historyPanel.scrollIntoView({behavior:'smooth'});}},
+      {fa:'تغییر تم روشن/تاریک', en:'Toggle light/dark theme', run:()=>document.getElementById(root.dataset.theme==='dark'?'lightBtn':'darkBtn').click()},
+      {fa:'فعال/غیرفعال کردن حالت ارائه', en:'Toggle presentation mode', run:()=>presentBtn.click()}
     ];
-    function renderCommands(){
-      const q=commandSearch.value.trim().toLocaleLowerCase(); commandList.replaceChildren();
-      commandItems.filter(x=>(lang==='fa'?x.fa:x.en).toLocaleLowerCase().includes(q)).forEach((item,i)=>{
-        const b=el('button','palette-item'); b.type='button';
-        const label=el('span'); label.textContent=item.icon+'  '+(lang==='fa'?item.fa:item.en);
-        const hint=el('small', '', item.hint||''); b.append(label,hint);
-        b.addEventListener('click',()=>{closePalette();item.run();}); commandList.append(b);
-      });
-      if(!commandList.children.length) commandList.append(el('p','note',lang==='fa'?'موردی پیدا نشد.':'No matching action.'));
+    function openPalette(){
+      if (palette.open) return;
+      commandList.replaceChildren(...commandItems.map(item => {
+        const button = el('button', 'palette-item', item[lang]);
+        button.type = 'button';
+        button.addEventListener('click', () => { palette.close(); item.run(); });
+        return button;
+      }));
+      palette.showModal();
+      commandList.firstElementChild.focus();
     }
-    function openPalette(){palette.hidden=false;commandSearch.value='';renderCommands();setTimeout(()=>commandSearch.focus(),0);}
-    function closePalette(){palette.hidden=true;document.getElementById('commandBtn').focus();}
-    document.getElementById('commandBtn').addEventListener('click',openPalette);
-    commandSearch.addEventListener('input',renderCommands);
-    palette.addEventListener('click',e=>{if(e.target===palette)closePalette();});
-    document.addEventListener('keydown',e=>{
-      if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();palette.hidden?openPalette():closePalette();}
-      if(e.key==='Escape'&&!palette.hidden)closePalette();
-      if(e.key==='Enter'&&!palette.hidden&&document.activeElement===commandSearch){const first=commandList.querySelector('button');if(first){e.preventDefault();first.click();}}
+    document.getElementById('commandBtn').addEventListener('click', openPalette);
+    document.getElementById('commandClose').addEventListener('click', () => palette.close());
+    palette.addEventListener('click', event => { if (event.target === palette) palette.close(); });
+    document.addEventListener('keydown', event => {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k') return;
+      event.preventDefault();
+      if (palette.open) palette.close();
+      else openPalette();
     });
 
     const runTrial = document.getElementById('runModelTrial');
@@ -3056,7 +3052,7 @@
       setStatus('');
       setBuddy('happy', 'bHappy');
       const [first, second] = defenseSnapshot.results;
-      showResult(() => buildResult(first, second, true, { texts: demoTexts, demo: true, snapshot: defenseSnapshot }));
+      showResult(() => buildResult(first, second, { texts: demoTexts, demo: true, snapshot: defenseSnapshot }));
       goDefenseStep(3);
       const heading = result.querySelector('h3');
       heading.tabIndex = -1;
@@ -3102,7 +3098,7 @@
 
     function showAnalysis(entries, texts, onWrite, { demo, sameText }){
       const witnesses = [];
-      const render = () => buildResult(entries[0], entries[1], true, { texts, witnesses, onWrite, demo, sameText });
+      const render = () => buildResult(entries[0], entries[1], { texts, witnesses, onWrite, demo, sameText });
       showResult(render);
       if (demo) return;
       entries.forEach(async (entry, index) => {
@@ -3211,7 +3207,6 @@
       document.querySelectorAll('.panel h2 .num').forEach((n, i) => { n.textContent = num(i + 1); });
       document.getElementById('langLabel').textContent = lang === 'fa' ? 'EN' : 'فا';
       historySearch.placeholder = lang === 'fa' ? 'جست‌وجو در متن‌های ذخیره‌شده…' : 'Search saved texts…';
-      commandSearch.placeholder = lang === 'fa' ? 'چه کاری انجام دهم؟' : 'What would you like to do?';
       analysisFeedback.textContent = t(bubbleKey);
       if (!setup.hidden) setup.textContent = t('setupMsg');
       setStatus(statusKey, statusExtra);
