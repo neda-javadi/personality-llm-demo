@@ -459,6 +459,9 @@
   .result-trait-help:hover, .result-trait-help[aria-expanded="true"]{ border-color:var(--accent); color:var(--accent-strong); }
   .result-trait-tip{ position:absolute; z-index:3; inset-block-start:100%; inset-inline-start:0; inline-size:min(100%,22rem); padding:8px 11px; border:1px solid var(--border-strong); border-radius:8px; background:var(--surface-solid); color:var(--text); box-shadow:var(--shadow); font-size:.86rem; font-weight:400; line-height:1.65; }
   .result-profile dd{ display:grid; justify-items:start; gap:6px; margin:9px 0 0; font-size:.91rem; line-height:1.7; }
+  .result-trait-scores{ display:grid; gap:6px; justify-self:stretch; margin:2px 0; padding:8px 0 0; border-block-start:1px solid var(--border); list-style:none; }
+  .result-trait-score-line{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; column-gap:10px; }
+  .result-trait-score-line bdi{ white-space:nowrap; }
   .result-trait-status{ display:inline-block; padding:1px 8px; border:1px solid var(--border-strong); border-radius:5px; color:var(--muted); font-size:.73rem; font-weight:700; }
   .result-trait-status[data-state="text"], .result-trait-status[data-state="estimate"]{ color:var(--accent-strong); background:var(--surface-2); }
   .result-trait-status[data-state="mixed"]{ color:var(--text); border-style:dashed; }
@@ -888,10 +891,10 @@
       </svg>
       <p class="eyebrow-free" data-i18n="eyebrow">تحلیل شخصیت بر پایهٔ متن</p>
       <h1 data-i18n="h1">آزمایشگاه تحلیل شخصیت فارسی</h1>
-      <p data-i18n="lead">نوشته‌های یک نفر را وارد کنید تا ابعاد شخصیتی یا الگوی بیان او برآورد شود. هرچه متن بلندتر و طبیعی‌تر باشد، برآورد قابل‌اتکاتر خواهد بود.</p>
+      <p data-i18n="lead">نوشته‌های فارسی یک نفر را وارد کنید تا پنج عامل شخصیت یا الگوی بیان او به‌صورت اکتشافی برآورد شود. نمونه‌هایی از رفتار واقعی به تفسیر متن کمک می‌کنند.</p>
       <div class="chips">
         <span class="chip" data-i18n="chip1">🧠 پنج عامل شخصیت</span>
-        <span class="chip" data-i18n="chip2">⚖️ ترکیب سه روش مستقل</span>
+        <span class="chip" data-i18n="chip2">⚖️ مقایسهٔ سه روش</span>
         <span class="chip" data-i18n="chip3">🎙 ورودی صوتی</span>
         <span class="chip" data-i18n="chip4">🔒 تاریخچهٔ محلی</span>
       </div>
@@ -941,7 +944,7 @@
           <div class="architecture-node" role="listitem"><span>🗂️</span><b data-fa="داده بدون برچسب" data-en="Unlabeled data">داده بدون برچسب</b><small data-fa="متن‌های فاقد برچسب مرجع" data-en="Texts without reference labels">متن‌های فاقد برچسب مرجع</small></div>
           <div class="architecture-node accent-node" role="listitem"><span>🤖</span><b data-fa="کمک مدل زبانی بزرگ" data-en="LLM-assisted labeling">کمک مدل زبانی بزرگ</b><small data-fa="تولید پیشنهاد برچسب" data-en="Candidate label generation">تولید پیشنهاد برچسب</small></div>
           <div class="architecture-node" role="listitem"><span>🔎</span><b data-fa="گزینش و کنترل کیفیت" data-en="Selection & quality control">گزینش و کنترل کیفیت</b><small data-fa="بررسی و پالایش برچسب‌های پیشنهادی" data-en="Review and filtering of candidate labels">بررسی و پالایش برچسب‌های پیشنهادی</small></div>
-          <div class="architecture-node" role="listitem"><span>📊</span><b data-fa="آموزش و ارزیابی" data-en="Training & evaluation">آموزش و ارزیابی</b><small data-fa="سنجش روی داده ارزیابی مستقل" data-en="Evaluation on held-out data">سنجش روی داده ارزیابی مستقل</small></div>
+          <div class="architecture-node" role="listitem"><span>📊</span><b data-fa="آموزش و ارزیابی" data-en="Training & evaluation">آموزش و ارزیابی</b><small data-fa="سنجش روی بخش آزمون پایلوت" data-en="Evaluation on the pilot holdout">سنجش روی بخش آزمون پایلوت</small></div>
         </div>
         <p class="architecture-caveat" data-fa="توجه: این نمودار، نمای مفهومیِ موضوع پژوهش است؛ جزئیات دقیق تولید برچسب، آستانه‌ها، پالایش و آموزش باید با فصل روش‌شناسی و پیاده‌سازی واقعی پایان‌نامه تطبیق داده شود. این نمودار به‌تنهایی اثبات نمی‌کند که همه این مراحل در API فعلی اجرا می‌شوند." data-en="Note: This is a conceptual view of the research topic. Exact labeling, thresholds, filtering, and training details must be aligned with the thesis methodology and actual implementation. This diagram alone does not claim that every stage runs in the current API.">توجه: این نمودار، نمای مفهومیِ موضوع پژوهش است؛ جزئیات دقیق تولید برچسب، آستانه‌ها، پالایش و آموزش باید با فصل روش‌شناسی و پیاده‌سازی واقعی پایان‌نامه تطبیق داده شود. این نمودار به‌تنهایی اثبات نمی‌کند که همه این مراحل در API فعلی اجرا می‌شوند.</p>
       </div>
@@ -1165,8 +1168,8 @@
         defenseOfflineNote:'این گزارش از اجرای قبلی مدل‌ها روی دو متن ساختگی می‌آید. برای متن‌های جدید، اجرای آنلاین لازم است.',
         defenseShowText:'دیدن متن نمونه', defenseOfferOffline:'اگر اینترنت یا API در دسترس نیست، گزارش از پیش اجراشده را باز کن.',
         eyebrow:'تحلیل شخصیت بر پایهٔ متن', h1:'آزمایشگاه تحلیل شخصیت فارسی',
-        lead:'نوشته‌های یک نفر را وارد کنید تا ابعاد شخصیتی یا الگوی بیان او برآورد شود. هرچه متن بلندتر و طبیعی‌تر باشد، برآورد قابل‌اتکاتر خواهد بود.',
-        chip1:'🧠 پنج عامل شخصیت', chip2:'⚖️ ترکیب سه روش مستقل', chip3:'🎙 ورودی صوتی', chip4:'🔒 تاریخچهٔ محلی',
+        lead:'نوشته‌های فارسی یک نفر را وارد کنید تا پنج عامل شخصیت یا الگوی بیان او به‌صورت اکتشافی برآورد شود. نمونه‌هایی از رفتار واقعی به تفسیر متن کمک می‌کنند.',
+        chip1:'🧠 پنج عامل شخصیت', chip2:'⚖️ مقایسهٔ سه روش', chip3:'🎙 ورودی صوتی', chip4:'🔒 تاریخچهٔ محلی',
         surveyLink:'📋 پیش‌نمایش پرسش‌نامهٔ پژوهش',
         p1:'✍️ متن و روش تحلیل', p2:'📊 نتیجه', aInput:'ورودی تحلیل', aResult:'نتیجهٔ تحلیل', aHistory:'تاریخچهٔ تحلیل‌ها',
         methodLabel:'روش تحلیل', mAll:'پنج عامل شخصیت با هر سه روش (پیشنهادی)', mLlm:'پنج عامل شخصیت با ChatGPT (API)',
@@ -1248,7 +1251,8 @@
         resultReport:'گزارش تحلیل متن', resultOverview:'خلاصهٔ تحلیل',
         resultNeedsExample:'این متن برای برآورد ویژگی‌های شخصیت کافی نیست. یک نمونه از رفتار روزمره‌ات بنویس.',
         resultBigFive:'پنج عامل شخصیت (Big Five)',
-        resultProfileIntro:'هر کارت نشان می‌دهد از این متن دربارهٔ یک جنبه از رفتار چه برداشتی می‌توان داشت.',
+        resultProfileIntro:'هر کارت برداشت از متن و نمرهٔ مدل از ۱۰۰ را نشان می‌دهد.',
+        resultScoreValue:'{score} از ۱۰۰',
         resultTraitHelp:'توضیح {trait}',
         resultEvidenceQuote:'عبارت از متن شما',
         demoEvidenceQuote:'عبارت از متن نمونه',
@@ -1269,11 +1273,11 @@
         demoScore:'{score} امتیاز', demoLimit:'این مقایسه فقط رفتار مدل روی همین دو متن را نشان می‌دهد.',
         resultSummary:'برجسته‌ترین برداشت‌ها از این متن: {signals}.',
         resultMixed:'برای {traits}، برداشت‌ها یکسان نبودند.',
-        matrixTitle:'ضمیمهٔ پژوهشی: نمره‌های سه روش', matrixScale:'نمره‌ها از ۱۰۰ هستند. هر نمره را با میانگین همان ویژگی در نمونه مقایسه کنید. «—» یعنی برآورد قابل‌تفسیر نیست؛ دلیل در همان خانه آمده است.', matrixMean:'میانگین نمونه: {score}',
+        matrixTitle:'ضمیمهٔ پژوهشی: نمره‌های سه روش', matrixScale:'این جدول فقط نمره‌های قابل‌مقایسه با نمونهٔ مرجع را نشان می‌دهد. دلیل نمایش «—» در همان خانه آمده است.', matrixMean:'میانگین نمونه: {score}',
         matrixDataset:'مدل دیتاست', matrixLlm:'مدل زبانی', matrixQuestionnaire:'مدل پرسش‌نامه',
         matrixFlat:'خروجی ثابت', matrixNarrow:'تفکیک محدود', matrixUnavailable:'روش اجرا نشد', matrixMissing:'نمره ثبت نشد',
         matrixLimited:'شواهد متنی محدود', matrixResearch:'روش در ارزیابی بهتر از حدس میانگین نبود', matrixUnaligned:'مرجع مقایسه وجود ندارد',
-        matrixWeakTrait:'عملکرد ضعیف در ارزیابی این ویژگی',
+        matrixWeakTrait:'صرفاً پژوهشی',
         matrixEvaluation:'ارزیابی روش', matrixPositive:'بهتر از حدس میانگین', matrixNonPositive:'بهتر از حدس میانگین نبود',
         matrixNotEvaluated:'ارزیابی ثبت نشده', matrixNote:'نمرهٔ ثابت یا کم‌تفکیک، شاهدی برای رتبه‌بندی فرد نیست.',
         matrixTakeaway:'جمع‌بندی پژوهشی', matrixContrast:'در «{trait}»، {estimates}.',
@@ -1282,7 +1286,7 @@
         matrixNone:'نمره‌های ثبت‌شده برای نتیجه‌گیری مقایسه‌ای کافی نیستند.',
         hCmp:'مقایسهٔ دو متن', personA:'متن اول', personB:'متن دوم',
         cmpTitle:'🕸 مقایسهٔ نمره‌های عددی روش‌ها', score:'نمره', trait:'ویژگی', diff:'اختلاف (الف − ب)', showTable:'📋 نمایش اعداد (جدول)',
-        agreeTitle:'🤝 توافق روش‌ها', agreeNote:'بر اساس میانگین فاصلهٔ بیشینه و کمینهٔ نمرهٔ روش‌ها در هر ویژگی؛ توافق بالا یعنی روش‌های مستقل به نتیجهٔ مشابهی رسیده‌اند.',
+        agreeTitle:'🤝 توافق روش‌ها', agreeNote:'بر اساس میانگین فاصلهٔ بیشینه و کمینهٔ نمرهٔ روش‌ها در هر ویژگی. نمره‌های مشابه ممکن است خطای مشترک داشته باشند.',
         agHigh:'بالا', agMedium:'متوسط', agLow:'پایین',
         zLow:'پایین', zMid:'متوسط', zHigh:'بالا',
         relTitle:'📐 فاصله از میانگین نمونهٔ مرجع', relNote:'عدد هر ویژگی با میانگین همان ویژگی در نمونهٔ مرجع مقایسه شده است؛ ستون اختلاف چیزی است که به همین متن مربوط می‌شود، نه بزرگی عدد خام.',
@@ -1350,8 +1354,8 @@
         defenseOfflineNote:'This report comes from a previous run on two synthetic texts. New texts require a live run.',
         defenseShowText:'View sample text', defenseOfferOffline:'If internet or API access is down, open the previously run report.',
         eyebrow:'Text-based personality analysis', h1:'Persian Personality Analysis Lab',
-        lead:'Enter someone\u2019s Persian writing to estimate their personality dimensions or dominant writing pattern. The longer and more natural the text, the more reliable the estimate.',
-        chip1:'🧠 Big Five traits', chip2:'⚖️ Three independent methods combined', chip3:'🎙 Voice input', chip4:'🔒 Local history',
+        lead:'Enter Persian writing for an exploratory estimate of Big Five traits or writing style. Examples of real behavior help put the writing in context.',
+        chip1:'🧠 Big Five traits', chip2:'⚖️ Three methods compared', chip3:'🎙 Voice input', chip4:'🔒 Local history',
         surveyLink:'📋 Preview the research questionnaire',
         p1:'✍️ Text & method', p2:'📊 Result', aInput:'Analysis input', aResult:'Analysis result', aHistory:'Analysis history',
         methodLabel:'Analysis method', mAll:'Big Five with all three methods (recommended)', mLlm:'Big Five with ChatGPT (API)',
@@ -1433,7 +1437,8 @@
         resultReport:'Text analysis report', resultOverview:'Summary',
         resultNeedsExample:'This text does not give enough evidence to estimate personality traits. Describe an example of your everyday behavior.',
         resultBigFive:'Big Five personality traits',
-        resultProfileIntro:'Each card explains what the text suggests about one aspect of behavior.',
+        resultProfileIntro:'Each card shows what the text suggests and the model score out of 100.',
+        resultScoreValue:'{score} out of 100',
         resultTraitHelp:'About {trait}',
         resultEvidenceQuote:'Excerpt from your text',
         demoEvidenceQuote:'Excerpt from the sample text',
@@ -1454,11 +1459,11 @@
         demoScore:'{score} points', demoLimit:'This checks the model on these two texts only.',
         resultSummary:'The clearest findings from this text: {signals}.',
         resultMixed:'The readings for {traits} differ.',
-        matrixTitle:'Research appendix: scores by method', matrixScale:'Scores are out of 100. Compare each score with the sample mean for that trait. A dash means the estimate cannot be interpreted; the reason is listed in the cell.', matrixMean:'Sample mean: {score}',
+        matrixTitle:'Research appendix: scores by method', matrixScale:'This table shows only scores that can be compared with the reference sample. The reason for a dash is listed in its cell.', matrixMean:'Sample mean: {score}',
         matrixDataset:'Dataset model', matrixLlm:'Language model', matrixQuestionnaire:'Questionnaire model',
         matrixFlat:'Fixed output', matrixNarrow:'Limited separation', matrixUnavailable:'Method did not run', matrixMissing:'No score recorded',
         matrixLimited:'Limited text evidence', matrixResearch:'Method did not beat the mean baseline', matrixUnaligned:'No valid comparison reference',
-        matrixWeakTrait:'Weak performance for this trait',
+        matrixWeakTrait:'Research use only',
         matrixEvaluation:'Method evaluation', matrixPositive:'Beat the mean baseline', matrixNonPositive:'Did not beat the mean baseline',
         matrixNotEvaluated:'No evaluation recorded', matrixNote:'Fixed or weakly separated scores cannot support individual ranking.',
         matrixTakeaway:'Research takeaway', matrixContrast:'For {trait}, {estimates}.',
@@ -1467,7 +1472,7 @@
         matrixNone:'The recorded estimates do not support a comparison.',
         hCmp:'Compare two texts', personA:'Text one', personB:'Text two',
         cmpTitle:'🕸 Numerical scores by method', score:'Score', trait:'Trait', diff:'Difference (A − B)', showTable:'📋 Show numbers (table)',
-        agreeTitle:'🤝 Method agreement', agreeNote:'Based on the mean gap between the highest and lowest method score per trait; high agreement means independent methods reached similar results.',
+        agreeTitle:'🤝 Method agreement', agreeNote:'Based on the mean gap between the highest and lowest method score per trait. Similar scores can reflect similar systematic errors.',
         agHigh:'High', agMedium:'Medium', agLow:'Low',
         zLow:'Low', zMid:'Medium', zHigh:'High',
         relTitle:'📐 Deviation from the reference mean', relNote:'Each trait is compared with that trait\u2019s mean in the reference sample; the difference column is what belongs to this text, not the size of the raw score.',
@@ -2325,8 +2330,7 @@
       const estimate = llm ?? (data.mode === 'big_five_all' ? methods.find(method => method.key === 'dataset') : data);
       const raw = llm?.raw_scores ??
         ((llm && (llm.raw_scores === null || llm.source === 'GapGPT')) ? llm.scores || [] : []);
-      const method = estimate && { key: data.mode === 'big_five' ? 'questionnaire' : 'llm',
-        ...estimate, available: true };
+      const method = data.mode === 'big_five_all' ? estimate : singleScoreMethod(data);
       return Object.keys(TEXT_TRAITS).map(key => {
         const evaluated = methodEstimate(method, key);
         const rawScore = raw.find(item => item.key === key)?.score;
@@ -2437,18 +2441,35 @@
       return heading;
     }
 
-    function appendOverview(group, message, traits = [], matrixRows, { text, witness, exampleQuotes, showProfile = true } = {}){
+    function traitScores(estimates, number){
+      const list = el('ul', 'result-trait-scores');
+      list.setAttribute('role', 'list');
+      for (const { methodLabel, outputScore } of estimates) {
+        if (!validScore(outputScore)) continue;
+        const item = el('li');
+        const line = el('div', 'result-trait-score-line');
+        const value = t('resultScoreValue', { score: number.format(outputScore) });
+        line.append(el('span', '', t(methodLabel)), el('bdi', 'result-score', value));
+        item.append(line);
+        list.append(item);
+      }
+      return list.childElementCount ? list : null;
+    }
+
+    function appendOverview(group, message, traits = [], scoreRows, { text, witness, exampleQuotes, showProfile = true } = {}){
       const overview = el('section', 'result-overview');
       overview.append(el('h4', '', t('resultOverview')), el('p', '', message));
       group.append(overview);
       if (!showProfile) return message;
 
       const profile = el('dl', 'result-profile');
+      const number = resultNumber();
       const witnessTraits = new Set(text && !exampleQuotes ? strongestTextTraits(traits).map(trait => trait.key) : []);
       for (const [key, [, fa, en]] of Object.entries(TEXT_TRAITS)) {
         const label = (lang === 'fa' ? fa : en)[0];
         const trait = traits.find(trait => trait.key === key);
-        const directions = traitDirections(trait, matrixRows?.find(row => row.key === key));
+        const row = scoreRows?.find(item => item.key === key);
+        const directions = traitDirections(trait, row);
         const { state, headline, note } = traitReading(key, trait, directions);
         const entry = el('div');
         const heading = traitHeading(key, label);
@@ -2460,6 +2481,8 @@
           description.append(status);
         }
         if (note) description.append(el('p', 'result-caption', note));
+        const scores = row && traitScores(row.estimates, number);
+        if (scores) description.append(scores);
         const excerpt = exampleQuotes?.[key];
         const exampleQuote = excerpt && text?.includes(excerpt);
         if (exampleQuote || witnessTraits.has(key)) {
@@ -2550,6 +2573,10 @@
       return summary.join(' ') || nearOverview(readings.filter(item => item.state === 'near').length, readings.length);
     }
 
+    function singleScoreMethod(data){
+      return { ...data, key: data.mode === 'big_five' ? 'questionnaire' : 'llm', available: true };
+    }
+
     function methodEstimate(method, key, textLimited = false){
       if (!method?.available) return { status: 'matrixUnavailable' };
       const row = method.profile?.rows?.find(item => item.key === key);
@@ -2569,8 +2596,8 @@
       else if ([evaluation?.skill, evaluation?.pearson].some(value => Number.isFinite(value) && value <= 0)) status = 'matrixWeakTrait';
       else if (textLimited || (method.key === 'llm' && weakText(method))) status = 'matrixLimited';
       else if (!comparableScale || !validScore(reference) || !Object.hasOwn(RESULT_DIRECTION, row?.direction)) status = 'matrixUnaligned';
-      else return { score, reference, status: RESULT_DIRECTION[row.direction], direction: row.direction };
-      return { reference, status };
+      else return { outputScore: score, score, reference, status: RESULT_DIRECTION[row.direction], direction: row.direction };
+      return { outputScore: score, reference, status };
     }
 
     function matrixTakeaway(rows, format){
@@ -2739,7 +2766,12 @@
         const lead = hasEvidence ? profileOverview(traits) :
           t(data.mode === 'big_five_llm' && weakText(data) ? 'resultNeedsExample' :
             data.mode === 'big_five' && data.reliability?.ranked_traits === 0 ? 'resultLocalLimit' : 'resultNoEstimate');
-        message = appendOverview(group, lead, traits, undefined, context);
+        const method = singleScoreMethod(data);
+        const methodLabel = method.key === 'questionnaire' ? 'matrixQuestionnaire' : 'matrixLlm';
+        const rows = Object.keys(TEXT_TRAITS).map(key => ({
+          key, estimates: [{ methodLabel, ...methodEstimate(method, key) }]
+        }));
+        message = appendOverview(group, lead, traits, rows, context);
         if (data.mode === 'big_five_llm') addFollowup(group, traits, context.text, context.onWrite);
       }
       return { group, message: heading ? heading + ': ' + message : message };
