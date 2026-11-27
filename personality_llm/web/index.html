@@ -1268,9 +1268,11 @@
         followupNeuroticism:'آخرین بار که تحت فشار بودی چه احساسی داشتی و چه واکنشی نشان دادی؟',
         defenseDemoBtn:'نمونهٔ مقایسه برای دفاع', demoTitle:'آزمون رفتاری مدل با دو متن',
         demoRule:'دو متن فقط در نحوهٔ برخورد با اختلاف نظر فرق دارند. انتظار آزمون: سازگاریِ متن اول دست‌کم {gain} امتیاز بیشتر باشد و اختلاف برون‌گرایی حداکثر {delta} امتیاز باشد.',
-        demoAgree:'سازگاری · اول منهای دوم', demoExtra:'برون‌گرایی · اندازهٔ اختلاف',
         demoPass:'مطابق انتظار', demoFail:'خارج از انتظار', demoNoTest:'قابل ارزیابی نیست',
-        demoScore:'{score} امتیاز', demoLimit:'این مقایسه فقط رفتار مدل روی همین دو متن را نشان می‌دهد.',
+        demoScale:'نمره‌ها از ۱۰۰ هستند. اختلاف و ارزیابی فقط برای نمره‌های قابل‌مقایسه نمایش داده می‌شوند.',
+        demoDetails:'تحلیل جداگانهٔ {text}',
+        demoSpoken:'در «{trait}»، {method} به متن اول {first} و به متن دوم {second} امتیاز داد. نتیجه: {check}.',
+        demoLimit:'این مقایسه فقط رفتار مدل روی همین دو متن را نشان می‌دهد.',
         resultSummary:'برجسته‌ترین برداشت‌ها از این متن: {signals}.',
         resultMixed:'برای {traits}، برداشت‌ها یکسان نبودند.',
         matrixTitle:'ضمیمهٔ پژوهشی: نمره‌های سه روش', matrixScale:'این جدول فقط نمره‌های قابل‌مقایسه با نمونهٔ مرجع را نشان می‌دهد. دلیل نمایش «—» در همان خانه آمده است.', matrixMean:'میانگین نمونه: {score}',
@@ -1454,9 +1456,11 @@
         followupNeuroticism:'How did you feel and respond the last time you were under pressure?',
         defenseDemoBtn:'Load defense comparison', demoTitle:'Two-text model behavior check',
         demoRule:'The two texts differ only in how the speaker handles disagreements. Expected: text one scores at least {gain} points higher on agreeableness and differs by at most {delta} points on extraversion.',
-        demoAgree:'Agreeableness · one minus two', demoExtra:'Extraversion · absolute difference',
         demoPass:'As expected', demoFail:'Outside expectations', demoNoTest:'Cannot be assessed',
-        demoScore:'{score} points', demoLimit:'This checks the model on these two texts only.',
+        demoScale:'Scores are out of 100. Differences and checks are shown only for comparable scores.',
+        demoDetails:'Individual analysis: {text}',
+        demoSpoken:'For {trait}, the {method} scored text one {first} and text two {second}. Result: {check}.',
+        demoLimit:'This checks the model on these two texts only.',
         resultSummary:'The clearest findings from this text: {signals}.',
         resultMixed:'The readings for {traits} differ.',
         matrixTitle:'Research appendix: scores by method', matrixScale:'This table shows only scores that can be compared with the reference sample. The reason for a dash is listed in its cell.', matrixMean:'Sample mean: {score}',
@@ -2705,48 +2709,71 @@
     function defenseCheck(first, second) {
       const report = el('section', 'result-demo');
       const number = resultNumber();
+      const differenceNumber = new Intl.NumberFormat(number.resolvedOptions().locale, {
+        maximumFractionDigits: 1, signDisplay: 'exceptZero'
+      });
+      const comparisons = [];
       report.append(el('h4', '', t('demoTitle')), el('p', 'result-caption', t('demoRule', {
         gain: number.format(defenseDemo.agreement_min_gain), delta: number.format(defenseDemo.extraversion_max_delta)
-      })));
+      })), el('p', 'result-caption', t('demoScale')));
       const frame = el('div', 'result-matrix-frame');
+      frame.tabIndex = 0;
+      frame.setAttribute('role', 'region');
+      frame.setAttribute('aria-label', t('demoTitle'));
       const table = el('table', 'result-matrix');
       const head = el('thead');
       const header = el('tr');
-      for (const label of ['methodLabel', 'demoAgree', 'demoExtra']) {
+      for (const label of ['trait', 'methodLabel', 'personA', 'personB', 'diff']) {
         const cell = el('th', '', t(label));
         cell.scope = 'col';
         header.append(cell);
       }
       head.append(header);
-      const body = el('tbody');
-      for (const [key, label] of MATRIX_METHODS) {
-        const methods = [first, second].map(data => data.methods?.find(item => item.key === key));
-        const row = el('tr');
-        const name = el('th', '', t(label));
-        name.scope = 'row';
-        row.append(name);
-        for (const trait of ['agreeableness', 'extraversion']) {
+      table.append(head);
+      for (const trait of ['agreeableness', 'extraversion']) {
+        const body = el('tbody');
+        const traitLabel = TEXT_TRAITS[trait][lang === 'fa' ? 1 : 2][0];
+        for (const [index, [key, label]] of MATRIX_METHODS.entries()) {
+          const row = el('tr');
+          if (index === 0) {
+            const traitCell = el('th', '', traitLabel);
+            traitCell.scope = 'rowgroup';
+            traitCell.rowSpan = MATRIX_METHODS.length;
+            row.append(traitCell);
+          }
+          const methodLabel = t(label);
+          const name = el('th', '', methodLabel);
+          name.scope = 'row';
+          row.append(name);
+          const methods = [first, second].map(data => data.methods?.find(item => item.key === key));
           const [original, changed] = methods.map(method => methodEstimate(method, trait));
+          for (const { outputScore } of [original, changed]) {
+            const score = el('td');
+            score.append(el('bdi', '', validScore(outputScore) ? number.format(outputScore) : '—'));
+            row.append(score);
+          }
           const cell = el('td');
-          if (original.direction && changed.direction) {
+          if (original.direction && changed.direction && original.reference === changed.reference) {
             const agreement = trait === 'agreeableness';
             const signedDifference = Math.round((original.score - changed.score) * 10) / 10;
-            const observed = agreement ? signedDifference : Math.abs(signedDifference);
-            const passed = agreement ? observed >= defenseDemo.agreement_min_gain : observed <= defenseDemo.extraversion_max_delta;
-            cell.append(el('strong', 'result-score', t('demoScore', { score: number.format(observed) })),
-              el('small', '', t(passed ? 'demoPass' : 'demoFail')));
+            const passed = agreement ? signedDifference >= defenseDemo.agreement_min_gain :
+              Math.abs(signedDifference) <= defenseDemo.extraversion_max_delta;
+            const check = t(passed ? 'demoPass' : 'demoFail');
+            cell.append(el('bdi', 'result-score', differenceNumber.format(signedDifference)), el('small', '', check));
+            comparisons.push(t('demoSpoken', { trait: traitLabel, method: methodLabel,
+              first: number.format(original.score), second: number.format(changed.score), check }));
           } else {
-            const status = !original.direction ? original.status : changed.status;
+            const status = !original.direction ? original.status : !changed.direction ? changed.status : 'matrixUnaligned';
             cell.append(el('strong', '', t('demoNoTest')), el('small', '', t(status)));
           }
           row.append(cell);
+          body.append(row);
         }
-        body.append(row);
+        table.append(body);
       }
-      table.append(head, body);
       frame.append(table);
       report.append(frame, el('p', 'result-caption', t('demoLimit')));
-      return report;
+      return { report, message: comparisons.join(' ') || t('matrixNone') };
     }
 
     function resultGroup(data, heading, context = {}){
@@ -2804,20 +2831,34 @@
         details.append(el('summary', '', t('defenseShowText')), text);
         group.children[0].after(details);
       });
-      container.append(...groups.map(entry => entry.group));
-      section.append(container);
-      if (demo && second && data.mode === 'big_five_all' && second.mode === 'big_five_all') section.append(defenseCheck(data, second));
+      const comparison = demo && second && data.mode === 'big_five_all' && second.mode === 'big_five_all'
+        ? defenseCheck(data, second) : null;
+      if (comparison) {
+        section.append(comparison.report);
+        groups.forEach(({ group }, index) => {
+          const details = el('details', 'result-methods');
+          const summary = el('summary', '', t('demoDetails', { text: entries[index][1] }));
+          const body = el('div', 'result-methods-body');
+          group.firstElementChild.remove();
+          body.append(group);
+          details.append(summary, body);
+          container.append(details);
+        });
+      } else {
+        container.append(...groups.map(entry => entry.group));
+        section.append(container);
+      }
       if (demo && !snapshot && entries.some(([entry]) => missingDefenseMethods(entry).length)) {
         offerDefenseOffline(section);
       }
       const actions = el('div', 'result-actions');
-      if (!snapshot) {
+      if (!snapshot || comparison) {
         const read = el('button', 'small', t('actSpeak'));
         const speechStatus = el('p', 'result-caption result-speech-status');
         speechStatus.setAttribute('role', 'status');
         read.type = 'button';
         if (apiSpeech && lang === 'fa') read.title = t('speechApiNotice');
-        read.addEventListener('click', () => speak(groups.map(entry => entry.message).join(' '), read, speechStatus));
+        read.addEventListener('click', () => speak(comparison?.message ?? groups.map(entry => entry.message).join(' '), read, speechStatus));
         actions.append(read);
         if (apiSpeech && lang === 'fa') actions.append(el('p', 'result-caption', t('speechApiNotice')));
         actions.append(speechStatus);
@@ -2829,6 +2870,7 @@
         actions.append(print);
       }
       section.append(actions);
+      if (comparison) section.append(container);
       return section;
     }
 
