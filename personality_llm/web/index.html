@@ -9,50 +9,54 @@
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400..800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --radius:12px;
+    --radius:16px;
     --font:'Vazirmatn', Tahoma, 'Segoe UI', Arial, sans-serif;
     --font-display:var(--font);
     --font-calli:var(--font);
-    --c1:#277973; --c2:#4c7195; --c3:#409069; --c4:#a47b42; --c5:#9b687d;
+    --c1:#e05a90; --c2:#9b87f5; --c3:#2fc4b2; --c4:#f2b04b; --c5:#4fa8f0;
   }
   [dir="ltr"]{ --font:'Segoe UI', 'Vazirmatn', Arial, sans-serif; }
   :root, :root[data-theme="dark"]{
     color-scheme:dark;
-    --bg:#171f21;
-    --surface:#202a2d;
-    --surface-solid:#202a2d;
-    --surface-2:#263337;
-    --border:#39464a;
-    --border-strong:#57656a;
-    --text:#e8eeed;
-    --muted:#b0bfc1;
-    --accent:#8ac7bc;
-    --accent-strong:#a5dcd3;
-    --accent-2:#8eafd0;
-    --on-accent:#162321;
+    --bg:#120b14;
+    --surface:#22161f;
+    --surface-solid:#22161f;
+    --surface-2:#2c1e2b;
+    --border:#443343;
+    --border-strong:#745369;
+    --text:#f6eef3;
+    --muted:#c7aebf;
+    --accent:#ed79a9;
+    --accent-strong:#ffa4c7;
+    --accent-2:#aa99ee;
+    --on-accent:#200f1a;
+    --hero-glow:rgba(155,135,245,.18);
+    --hero-wash:rgba(232,99,154,.11);
     --danger:#ffaaa1;
     --danger-bg:rgba(255,100,90,.1);
     --danger-border:rgba(255,100,90,.28);
-    --shadow:0 4px 18px rgba(0,0,0,.16);
+    --shadow:0 12px 32px -20px rgba(0,0,0,.68);
   }
   :root[data-theme="light"]{
     color-scheme:light;
-    --bg:#f4f5f2;
+    --bg:#fbf6fa;
     --surface:#ffffff;
     --surface-solid:#ffffff;
-    --surface-2:#f2f5f3;
-    --border:#d7dfdb;
-    --border-strong:#aebeb8;
-    --text:#20302f;
-    --muted:#50625f;
-    --accent:#236a60;
-    --accent-strong:#19574e;
-    --accent-2:#446c93;
+    --surface-2:#faf1f6;
+    --border:#eadce6;
+    --border-strong:#cca7bd;
+    --text:#2a1620;
+    --muted:#745568;
+    --accent:#b3346b;
+    --accent-strong:#942653;
+    --accent-2:#6b53c6;
     --on-accent:#ffffff;
+    --hero-glow:rgba(155,135,245,.19);
+    --hero-wash:rgba(232,99,154,.09);
     --danger:#9e3430;
     --danger-bg:#fdeeec;
     --danger-border:#f2c9c5;
-    --shadow:0 4px 18px rgba(40,57,53,.065);
+    --shadow:0 12px 32px -20px rgba(114,40,86,.25);
   }
   *{ box-sizing:border-box; }
   html{ scroll-behavior:smooth; }
@@ -79,7 +83,7 @@
     display:inline-flex; align-items:center; gap:6px; line-height:1.6; min-height:36px;
     transition:border-color 150ms ease, background 150ms ease;
   }
-  .tbtn:hover{ border-color:var(--accent); }
+  .tbtn:hover{ background:var(--surface-2); border-color:var(--accent); }
   .tbtn[aria-pressed="true"]{ background:var(--surface-2); color:var(--accent-strong); border-color:var(--accent); }
   #liteBtn::before{ content:''; width:.55rem; height:.55rem; border:1px solid currentColor; border-radius:50%; }
   #liteBtn[aria-pressed="true"]::before{ background:currentColor; }
@@ -95,11 +99,34 @@
   .theme-toggle button[aria-pressed="true"]{ background:var(--accent); color:var(--on-accent); }
   .theme-toggle svg{ width:16px; height:16px; }
 
-  header{ margin-bottom:26px; padding-inline-start:clamp(14px, 3vw, 24px); border-inline-start:3px solid var(--accent); }
-  .eyebrow-free{ color:var(--accent-strong); font-weight:700; }
+  .page-hero{
+    display:grid; grid-template-columns:minmax(0, 1fr) clamp(108px, 21vw, 230px); align-items:center;
+    gap:clamp(12px, 3vw, 38px); margin-bottom:22px; padding:clamp(20px, 3.2vw, 34px);
+    border:1px solid var(--border); border-radius:calc(var(--radius) + 4px); box-shadow:var(--shadow);
+    background:radial-gradient(ellipse at right top, var(--hero-wash), transparent 66%),
+      radial-gradient(ellipse at left bottom, var(--hero-glow), transparent 72%), var(--surface);
+  }
+  [dir="ltr"] .page-hero{
+    background:radial-gradient(ellipse at left top, var(--hero-wash), transparent 66%),
+      radial-gradient(ellipse at right bottom, var(--hero-glow), transparent 72%), var(--surface);
+  }
+  .hero-copy .eyebrow-free{ display:flex; align-items:center; gap:8px; color:var(--accent-strong); }
+  .hero-copy .eyebrow-free::before{ content:''; flex:none; width:7px; height:7px; border-radius:50%; background:var(--accent); }
   h1{ font-family:var(--font-display); font-weight:800; font-size:clamp(1.7rem, 4.3vw, 2.85rem); line-height:1.4; margin:0 0 9px; }
-  header > p{ margin:0 0 7px; max-width:64ch; color:var(--muted); font-size:1rem; }
-  header a{ color:var(--accent-strong); text-underline-offset:4px; font-size:.88rem; }
+  .hero-copy p{ margin:0 0 7px; max-width:64ch; color:var(--muted); }
+  .hero-link{
+    display:inline-flex; align-items:center; gap:9px; margin-top:9px; padding:4px 12px;
+    border:1px solid var(--border-strong); border-radius:8px; background:var(--surface-solid);
+    color:var(--accent-strong); text-decoration:none; font-size:.86rem; font-weight:650;
+  }
+  .hero-link:hover{ border-color:var(--accent); text-decoration:underline; text-underline-offset:3px; }
+  .hero-link::after{ content:''; width:7px; height:7px; border:solid currentColor; border-width:0 0 1px 1px; transform:rotate(45deg); }
+  [dir="ltr"] .hero-link::after{ transform:rotate(225deg); }
+  .hero-art{ display:block; width:100%; height:auto; color:var(--accent-2); }
+  @media (max-width:560px){
+    .page-hero{ grid-template-columns:minmax(0, 1fr); }
+    .hero-art{ display:none; }
+  }
 
   .console{ display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:20px; align-items:start; }
   @media (max-width:840px){ .console{ grid-template-columns:1fr; } }
@@ -114,8 +141,10 @@
   }
   .panel h2 .num{
     display:inline-grid; place-items:center; width:28px; height:28px; border-radius:9px; font-size:.82rem;
-    background:var(--surface-2); color:var(--accent-strong); font-weight:700; border:1px solid var(--border);
+    background:var(--surface-2); color:var(--accent-strong); font-weight:700; border:1px solid var(--border-strong);
   }
+  .console .panel h2{ padding-block-end:12px; border-block-end:1px solid var(--border); }
+  .console .panel:nth-child(2) h2 .num{ color:var(--accent-2); border-color:var(--border); background:color-mix(in srgb, var(--accent-2) 10%, var(--surface)); }
   @keyframes rise{ from{ opacity:0; transform:translateY(16px); } to{ opacity:1; transform:none; } }
 
   .analysis-feedback{ margin:-8px 0 17px; color:var(--muted); font-size:.85rem; }
@@ -157,7 +186,8 @@
   }
   .sample:hover{ border-color:var(--accent); }
   .sample.clear{ color:var(--muted); }
-  #defenseDemoBtn{ color:var(--accent-strong); border-color:var(--border-strong); }
+  #defenseDemoBtn{ color:var(--accent-strong); border-color:var(--border-strong); background:var(--surface-2); }
+  #defenseDemoBtn:hover{ border-color:var(--accent); }
 
   textarea{
     width:100%; min-height:172px; max-height:520px; resize:vertical;
@@ -186,11 +216,11 @@
   .actions{ display:flex; align-items:center; gap:14px; margin-top:22px; flex-wrap:wrap; }
   .dictation-actions{ display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
   button.primary{
-    border:0; border-radius:8px; padding:10px 24px; font:inherit; font-weight:700;
-    background:var(--accent); color:var(--on-accent); cursor:pointer;
-    transition:background 150ms ease;
+    border:0; border-radius:9px; padding:10px 24px; font:inherit; font-weight:700;
+    background:linear-gradient(115deg, var(--accent), color-mix(in srgb, var(--accent-2) 68%, var(--accent)));
+    color:var(--on-accent); cursor:pointer;
   }
-  button.primary:hover:not(:disabled){ background:var(--accent-strong); }
+  button.primary:hover:not(:disabled){ background:var(--accent); }
   button.primary:disabled{ opacity:.5; cursor:not-allowed; }
   #status{ color:var(--muted); font-size:.88rem; min-height:1.2em; }
   .hint{ font-size:.76rem; color:var(--muted); opacity:.85; }
@@ -217,7 +247,7 @@
   #result > *{ animation:rise .6s cubic-bezier(.16,1,.3,1) both; }
   .empty-state{
     color:var(--muted); font-size:.93rem; margin:0;
-    padding:24px 16px; border:1px dashed var(--border-strong); border-radius:8px;
+    padding:24px 16px; border:1px dashed var(--border-strong); border-radius:10px; background:var(--surface-2);
   }
   .disclaimer{ margin:14px 0 0; font-size:.8rem; color:var(--muted); line-height:1.8; }
 
@@ -499,7 +529,7 @@
   .history-item[hidden]{display:none!important}
   .palette-dialog{position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none; margin:0; padding:min(16vh,120px) 16px 24px; border:0; background:transparent; color:inherit}
   .palette-dialog[open]{display:grid; place-items:start center}
-  .palette-dialog::backdrop{background:rgba(14,23,23,.6)}
+  .palette-dialog::backdrop{background:rgba(22,12,23,.64)}
   .palette{width:min(560px,100%); max-height:min(70vh,620px); overflow:auto; border:1px solid var(--border-strong); border-radius:18px; background:var(--surface-solid); box-shadow:0 28px 90px rgba(0,0,0,.45); padding:14px}
   .palette-head{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:4px 4px 12px; border-bottom:1px solid var(--border)}
   .palette-head h2{margin:0; font-size:1rem}
@@ -540,7 +570,8 @@
     backdrop-filter:none!important; -webkit-backdrop-filter:none!important;
     animation:none!important; transition:none!important;
   }
-  body.lite .panel{ background:var(--surface-solid); box-shadow:none; }
+  body.lite .panel, body.lite .page-hero{ background:var(--surface-solid); box-shadow:none; }
+  body.lite button.primary{ background:var(--accent); }
   html:has(body.lite){ scroll-behavior:auto; }
 
   @media (prefers-reduced-motion: reduce){
@@ -553,9 +584,9 @@
   @media print{
     :root, :root[data-theme="dark"], :root[data-theme="light"]{
       color-scheme:light;
-      --bg:#fff; --surface:#fff; --surface-solid:#fff; --surface-2:#f2f5f3;
-      --border:#d7dfdb; --border-strong:#aebeb8; --text:#1d1d1d; --muted:#555;
-      --accent:#236a60; --accent-strong:#19574e; --accent-2:#446c93;
+      --bg:#fff; --surface:#fff; --surface-solid:#fff; --surface-2:#faf1f6;
+      --border:#eadce6; --border-strong:#cca7bd; --text:#1d1d1d; --muted:#555;
+      --accent:#b3346b; --accent-strong:#942653; --accent-2:#6b53c6;
       --danger:#b3382f; --danger-bg:#fdeeec; --danger-border:#f0c4c0; --shadow:none;
     }
     *{ -webkit-print-color-adjust:exact; print-color-adjust:exact; backdrop-filter:none!important; -webkit-backdrop-filter:none!important; animation:none!important; }
@@ -712,11 +743,33 @@
       </div>
     </div>
 
-    <header>
-      <p class="eyebrow-free" data-i18n="eyebrow">هوش مصنوعی و رباتیک</p>
-      <h1 data-i18n="h1">آزمایشگاه تحلیل شخصیت فارسی</h1>
-      <p data-i18n="lead">یک متن فارسی وارد کنید تا برآورد مدل از پنج عامل شخصیت یا الگوی بیان را ببینید. برای مقایسه، می‌توانید متن دوم را هم وارد کنید.</p>
-      <p><a href="/survey" data-i18n="surveyLink">پرسش‌نامهٔ پژوهش</a></p>
+    <header class="page-hero">
+      <div class="hero-copy">
+        <p class="eyebrow-free" data-i18n="eyebrow">هوش مصنوعی و رباتیک</p>
+        <h1 data-i18n="h1">آزمایشگاه تحلیل شخصیت فارسی</h1>
+        <p data-i18n="lead">یک متن فارسی وارد کنید تا برآورد مدل از پنج عامل شخصیت یا الگوی بیان را ببینید. برای مقایسه، می‌توانید متن دوم را هم وارد کنید.</p>
+        <a class="hero-link" href="/survey" data-i18n="surveyLink">پرسش‌نامهٔ پژوهش</a>
+      </div>
+      <svg class="hero-art" viewBox="0 0 240 184" aria-hidden="true" focusable="false">
+        <g fill="none" stroke="currentColor">
+          <path d="M120 12 222 66 187 164 53 164 18 66Z" opacity=".30"/>
+          <path d="M120 33 195 74 169 143 71 143 45 74Z" opacity=".24"/>
+          <path d="M120 12v80m102-26-102 26m67 72-67-72m-67 72 67-72m-102-26 102 26" opacity=".19"/>
+        </g>
+        <g fill="var(--surface-solid)" stroke="currentColor" stroke-width="1.5">
+          <circle cx="120" cy="12" r="4"/>
+          <circle cx="222" cy="66" r="4"/>
+          <circle cx="187" cy="164" r="4"/>
+          <circle cx="53" cy="164" r="4"/>
+          <circle cx="18" cy="66" r="4"/>
+          <rect x="89" y="45" width="67" height="94" rx="10" transform="rotate(12 122 92)" opacity=".65"/>
+        </g>
+        <g transform="rotate(-8 115 91)">
+          <rect x="80" y="42" width="70" height="98" rx="10" fill="var(--surface-solid)" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M102 65h30m-38 12h38m-29 12h29" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M109 104h23m-34 11h34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".67"/>
+        </g>
+      </svg>
     </header>
 
 
